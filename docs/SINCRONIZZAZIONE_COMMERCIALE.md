@@ -99,7 +99,7 @@ I due segreti vanno in Secret Manager e mappati in
 `infra/deploy/secrets/<env>.secrets`. Mai in `env_*.json`, che e nel repo.
 
 ```bash
-# la chiave arriva dal fornitore su un canale sicuro, non da una chat
+# la chiave arriva dal fornitore; staging e produzione hanno chiavi diverse
 printf '%s' "<chiave>" | gcloud secrets create APP_COMMERCIALE_API_KEY \
   --project accademia-previdenza --data-file=-
 
@@ -129,9 +129,13 @@ gcloud scheduler jobs create http sincronizzazione-commerciale-test \
   --schedule "*/15 * * * *" --time-zone "Europe/Rome" \
   --uri "https://fund-comparison-api-test-570497123995.europe-west1.run.app/api/commerciale/sincronizza" \
   --http-method POST \
-  --update-headers "X-Sync-Token=<segreto>" \
+  --headers "X-Sync-Token=<segreto>" \
   --attempt-deadline 300s
 ```
+
+Su `gcloud scheduler jobs create` il parametro e `--headers`; `--update-headers`
+esiste solo su `update`. L'API `cloudscheduler.googleapis.com` va abilitata una
+volta per progetto.
 
 Il segreto nell'header serve perche il servizio Cloud Run e pubblico
 (`allow-unauthenticated`): l'OIDC dello scheduler non verrebbe imposto dalla
@@ -150,11 +154,36 @@ rifiuta (chiave, scope). In entrambi i casi il dataset resta quello di prima.
 * Una scansione reale contro lo staging del fornitore con `limit=1`, per forzare
   la paginazione: 4 pagine, 2 diritti (entrambi validi), 2 rinnovi, una sola
   fotografia. E questa prova ad aver fatto emergere il difetto su `complete`.
+* Il 12/11/2026 il fornitore ha emesso un ordine di prova (abbonamento mensile
+  al singolo software, 9,99 EUR): arrivato correttamente alla scansione dopo
+  pochi minuti, come diritto `standalone` valido dal 12/11 al 12/12 e come
+  rinnovo `purchase` con `payment_status: succeeded`, `order_id` e `amount`.
+
+## Stato attuale (16/11/2026)
+
+Attiva sull'ambiente di **test**, contro lo **staging** del fornitore:
+
+* segreti `APP_COMMERCIALE_API_KEY` e `APP_COMMERCIALE_SYNC_TOKEN` su Secret
+  Manager, montati per riferimento sulla revisione di Cloud Run;
+* `APP_COMMERCIALE_ENABLED=true` in `env_test.json`;
+* job `sincronizzazione-commerciale-test` ogni 15 minuti (fuso Europe/Rome);
+* primo giro riuscito: 2 pagine, 3 diritti (3 validi), 3 rinnovi, nessuna
+  rimozione. La rotta risponde 401 senza segreto e con segreto errato.
 
 ## Cose ancora aperte
 
-* La chiave di staging e arrivata su WhatsApp: va ruotata, e per la produzione
-  serve un canale diverso.
-* I rinnovi di staging sono tutti `bundle_period` con importo e ordine nulli: il
-  caso `purchase`/`renewal` con importo non e ancora stato visto dal vivo.
+* Fino a gennaio 2027 si resta su staging: il fornitore fa un mese di beta con
+  consulenti selezionati. La chiave di produzione non e ancora stata generata e
+  sara diversa da quella di staging, come prevede il contratto.
+* `amount` arriva in **centesimi**: `999` per un abbonamento da 9,99 EUR. E un
+  dato osservato su un ordine vero, non scritto nel contratto. Da farsi
+  confermare prima di mostrare un importo da qualunque parte.
+* I tre istanti dello stesso ordine non stanno sullo stesso fuso: `confirmed_at`
+  `08:19:00Z`, `starts_at` `09:20:07Z`, `created_at` `10:20:07Z`. Gli ultimi due
+  hanno gli stessi secondi, quindi sono lo stesso istante scritto in due fusi.
+  Finche non e chiarito, un abbonato appena iscritto puo risultare "non ancora
+  valido" per un'ora nella nostra riconciliazione, e scadere un'ora dopo.
+* L'`id` del rinnovo coincide con l'`id` del diritto dello stesso periodo. Se un
+  periodo generasse piu operazioni (rimborso, cambio piano) due righe avrebbero
+  lo stesso id e la deduplica per id ne perderebbe una.
 * Nessuna prova con piu di una pagina per dataset su dati veri di produzione.
