@@ -185,7 +185,7 @@ durata: conviene dirlo al cliente adesso, con questa data.
 * [x] F1 Dati pubblici (21/11/2026): 489 schede con slug univoco, 96 comparti chiusi riconosciuti, 34 test. Lacune nei dati da completare con il cliente: Fondosanità (3 comparti) senza contratto di riferimento; Fopdire presente nell'elenco dei fondi di categoria ma assente dal dataset; 12 comparti senza dati sui costi
 * [x] F2 Motore del percorso (21/11/2026): domande in configurazione, punteggio proprio con costi all'orizzonte giusto, chiusi e negoziali esclusi dal generale, fondo di categoria a parte, 35 test. Da confrontare con il cliente: per un prudente a 7 anni i primi sono garantiti PIP con rating D/E, effetto del bonus alla categoria garantita nella configurazione
 * [ ] F3 Risultati
-* [ ] F4 Schede ed elenco
+* [x] F4 Schede ed elenco (21/11/2026): elenco con ricerca, filtri e ordinamento (393 comparti aperti, 489 con i chiusi), scheda di ognuno dei 489 comparti provata una per una, link diretti e tasto indietro funzionanti, 125 test in 6 file. Da fare con il cliente: se mostrare il rating; 8 documenti di Cattolica Previdenza sono su http
 * [ ] F5 Richiesta di ricontatto
 * [ ] F6 Grafica e accessibilità
 * [ ] F7 Versione di prova

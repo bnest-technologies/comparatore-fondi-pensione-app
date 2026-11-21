@@ -21,6 +21,22 @@ export function euro(valore: number | null | undefined): string {
   return euroIt.format(valore);
 }
 
+/**
+ * Indirizzo esterno sicuro da usare in un link. I dati COVIP a volte omettono "https://";
+ * si accettano solo http e https (niente "javascript:" o simili). Non valido -> null.
+ */
+export function urlEsterno(valore: string | null | undefined): string | null {
+  const v = (valore ?? '').trim();
+  if (!v) return null;
+  const conSchema = /^[a-z][a-z0-9+.-]*:/i.test(v) ? v : `https://${v.replace(/^\/+/, '')}`;
+  try {
+    const url = new URL(conSchema);
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Testo libero dai dati COVIP: spazi in eccesso tolti, vuoto -> "Non disponibile". */
 export function testoOnd(valore: string | null | undefined): string {
   const pulito = (valore ?? '').replace(/\s+/g, ' ').trim();

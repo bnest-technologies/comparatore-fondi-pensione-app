@@ -3,6 +3,8 @@ import { Router, useNavigazione } from './router';
 import { trovaRotta } from './percorsi';
 import { Struttura } from './componenti/Struttura';
 import { Home } from './pagine/Home';
+import { Elenco } from './pagine/Elenco';
+import { Scheda } from './pagine/Scheda';
 import { NonTrovata, Segnaposto } from './pagine/Segnaposto';
 
 type Rotta = { modello: string; pagina: (parametri: Record<string, string>) => React.ReactNode };
@@ -12,8 +14,8 @@ const ROTTE: readonly Rotta[] = [
   { modello: '/', pagina: () => <Home /> },
   { modello: '/percorso', pagina: () => <Segnaposto titolo="Trova il tuo fondo" /> },
   { modello: '/risultati', pagina: () => <Segnaposto titolo="I tuoi risultati" /> },
-  { modello: '/fondi', pagina: () => <Segnaposto titolo="Tutti i fondi" /> },
-  { modello: '/fondo/:slug', pagina: () => <Segnaposto titolo="Scheda del fondo" /> },
+  { modello: '/fondi', pagina: () => <Elenco /> },
+  { modello: '/fondo/:slug', pagina: (p) => <Scheda slug={p.slug} /> },
   { modello: '/contatto', pagina: () => <Segnaposto titolo="Parla con un consulente" /> },
   { modello: '/privacy', pagina: () => <Segnaposto titolo="Informativa privacy" /> },
   { modello: '/cookie', pagina: () => <Segnaposto titolo="Cookie" /> },

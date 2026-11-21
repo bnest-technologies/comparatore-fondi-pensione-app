@@ -2,7 +2,7 @@
  * Test della formattazione per il pubblico.
  * Eseguire: npx tsx pubblico/dati/formati.test.ts
  */
-import { NON_DISPONIBILE, euro, percentuale, testoOnd } from './formati';
+import { NON_DISPONIBILE, euro, percentuale, testoOnd, urlEsterno } from './formati';
 
 let passati = 0, falliti = 0;
 function check(nome: string, ok: boolean, dettaglio = '') {
@@ -29,6 +29,15 @@ console.log('== testo ==');
 check('spazi in eccesso tolti', testoOnd('  non   previste ') === 'non previste');
 check('vuoto -> non disponibile', testoOnd('   ') === NON_DISPONIBILE);
 check('null -> non disponibile', testoOnd(null) === NON_DISPONIBILE);
+
+console.log('== indirizzi esterni ==');
+check('https gia presente resta com\'e', urlEsterno('https://www.cometafondo.it/') === 'https://www.cometafondo.it/');
+check('senza schema si aggiunge https', urlEsterno('fonchim.it') === 'https://fonchim.it/', String(urlEsterno('fonchim.it')));
+check('spazi intorno ignorati', urlEsterno('  fondoarco.it ') === 'https://fondoarco.it/');
+check('javascript: rifiutato', urlEsterno('javascript:alert(1)') === null);
+check('data: rifiutato', urlEsterno('data:text/html,<b>x</b>') === null);
+check('vuoto e null -> null', urlEsterno('') === null && urlEsterno(null) === null && urlEsterno(undefined) === null);
+check('testo che non e un indirizzo -> null', urlEsterno('non un indirizzo!') === null);
 
 console.log(`\n${passati} test superati, ${falliti} falliti`);
 if (falliti > 0) process.exit(1);
