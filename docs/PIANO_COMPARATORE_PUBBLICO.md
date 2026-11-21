@@ -182,7 +182,7 @@ durata: conviene dirlo al cliente adesso, con questa data.
 ## Avanzamento
 
 * [x] F0 Fondamenta (21/11/2026): sito in `app/frontend/pubblico/`, tema Accademia, router, build `dist-pubblico` pulita, 13 test del router
-* [ ] F1 Dati pubblici
+* [x] F1 Dati pubblici (21/11/2026): 489 schede con slug univoco, 96 comparti chiusi riconosciuti, 34 test. Lacune nei dati da completare con il cliente: Fondosanità (3 comparti) senza contratto di riferimento; Fopdire presente nell'elenco dei fondi di categoria ma assente dal dataset; 12 comparti senza dati sui costi
 * [ ] F2 Motore del percorso
 * [ ] F3 Risultati
 * [ ] F4 Schede ed elenco
