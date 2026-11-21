@@ -181,7 +181,7 @@ durata: conviene dirlo al cliente adesso, con questa data.
 
 ## Avanzamento
 
-* [ ] F0 Fondamenta
+* [x] F0 Fondamenta (21/11/2026): sito in `app/frontend/pubblico/`, tema Accademia, router, build `dist-pubblico` pulita, 13 test del router
 * [ ] F1 Dati pubblici
 * [ ] F2 Motore del percorso
 * [ ] F3 Risultati

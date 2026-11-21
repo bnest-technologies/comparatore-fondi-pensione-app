@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Palette di Accademia Previdenza: l'unico posto dove si cambiano i colori del sito
+ * pubblico. Il <meta name="theme-color"> di index.html deve restare uguale a --marchio.
+ */
+:root {
+  --marchio-rgb: 16 76 37;          /* #104C25 verde Accademia */
+  --marchio-scuro-rgb: 11 53 26;    /* #0B351A */
+  --marchio-vivo-rgb: 25 107 36;    /* #196B24 */
+  --accento-rgb: 154 202 79;        /* #9ACA4F lime del logo */
+  --accento-chiaro-rgb: 229 242 208; /* #E5F2D0 */
+  --sfondo-rgb: 247 251 240;        /* #F7FBF0 */
+  --inchiostro-rgb: 51 51 51;       /* #333333 testo */
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-white font-sans text-inchiostro antialiased;
+  }
+
+  /* anello di focus ben visibile per chi naviga da tastiera */
+  :focus-visible {
+    @apply outline-none ring-2 ring-marchio ring-offset-2;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}

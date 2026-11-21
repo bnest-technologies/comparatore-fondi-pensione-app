@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "dev:pubblico": "vite --config vite.pubblico.config.ts",
+    "build:pubblico": "vite build --config vite.pubblico.config.ts",
+    "preview:pubblico": "vite preview --config vite.pubblico.config.ts"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.15",
