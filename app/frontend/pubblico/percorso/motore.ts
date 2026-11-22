@@ -1,4 +1,5 @@
 import type { PensionFund, RiskPreference } from '../../types';
+import computeShortlist from '../../utils/fundShortlist';
 import { pensionFundsData } from '../../data/funds';
 import { FUND_LOGIC_CONFIG } from '../../config/fundLogicConfig';
 import { SCHEDE, eProponibile, schedaPerSlug, type SchedaPubblica } from '../dati/schedaPubblica';
@@ -9,22 +10,14 @@ import { DESCRIZIONE_ORIZZONTE, ORIZZONTE_ANNI, eCompleto, type Orizzonte, type 
 /**
  * Motore del percorso: dalle tre risposte ai fondi che le corrispondono.
  *
- * Punteggio (stessi pesi e regole di categoria di config/fundLogicConfig):
- *   1. si tengono i comparti della categoria adatta all'orizzonte;
- *   2. punteggio = peso costo * costo + peso rendimento * rendimento a 10 anni
- *      + un piccolo scarto di coerenza con la propensione al rischio;
- *   3. costo e rendimento si normalizzano sui soli candidati (0 = peggiore, 1 = migliore) e il
- *      costo e quello all'orizzonte dell'utente (2, 5, 10 o 35 anni), lo stesso che si mostra.
- * Un dato mancante vale 0: chi non ha dati non passa avanti.
+ * Il punteggio e quello del comparatore per i consulenti (utils/fundShortlist), cosi i due siti
+ * ragionano allo stesso modo: categoria adatta all'orizzonte, costo all'orizzonte dell'utente e
+ * rendimento a 10 anni normalizzati sui candidati, piccolo scarto per la propensione al rischio.
  *
- * Regole proprie del pubblico:
- *   - i comparti chiusi ai nuovi aderenti non vengono mai proposti;
+ * Regole proprie del pubblico, applicate prima del punteggio:
  *   - i fondi negoziali non entrano nell'elenco generale (ci si iscrive solo se si e del
  *     settore): stanno in un avviso a parte, per chi indica il proprio contratto.
- *
- * Non si riusa computeShortlist del comparatore per i consulenti perche li' costo e rendimento
- * spostano il punteggio di meno dell'1% (il valore 999 dei dati mancanti schiaccia la
- * normalizzazione) e il costo e sempre quello a 35 anni, anche per chi ne ha 7 davanti.
+ * I comparti chiusi ai nuovi aderenti li esclude gia il punteggio, per tutti.
  */
 export type AnniIsc = 2 | 5 | 10 | 35;
 
@@ -79,43 +72,6 @@ export function iscPerOrizzonte(scheda: SchedaPubblica, anni: number): { iscAnni
   return { iscAnni: null, isc: null };
 }
 
-const normalizza = (v: number, min: number, max: number): number => (max === min ? 0.5 : (v - min) / (max - min));
-
-/** Ordina i comparti dal piu al meno corrispondente alle risposte. Deterministico. */
-function classifica(funds: readonly PensionFund[], rischio: RiskPreference, anni: number): PensionFund[] {
-  const cfg = FUND_LOGIC_CONFIG.shortlist;
-  const categorie = categoriePerOrizzonte(anni);
-  const candidati = funds.filter((f) => categorie.some((c) => (f.categoria ?? '').toString().toUpperCase().includes(c)));
-
-  const costoDi = (f: PensionFund): number | null => {
-    const scheda = schedaPerSlug(f.id);
-    return scheda ? iscPerOrizzonte(scheda, anni).isc : null;
-  };
-  const costi = candidati.map(costoDi).filter((v): v is number => v !== null);
-  const rendimenti = candidati.map((f) => f.rendimenti.ultimi10Anni).filter((v): v is number => v !== null);
-  const [minC, maxC] = [Math.min(...costi), Math.max(...costi)];
-  const [minR, maxR] = [Math.min(...rendimenti), Math.max(...rendimenti)];
-  const appetito = cfg.riskPreferenceMap[rischio] ?? cfg.riskPreferenceMap.medium;
-
-  const punteggio = (f: PensionFund): number => {
-    const costo = costoDi(f);
-    const rend = f.rendimenti.ultimi10Anni;
-    const costScore = costo === null ? 0 : 1 - normalizza(costo, minC, maxC);
-    const returnScore = rend === null ? 0 : normalizza(rend, minR, maxR);
-    const categoria = (f.categoria ?? '').toString().toUpperCase();
-    const azionario = cfg.categoryPatterns.equityLike.some((p) => categoria.includes(p));
-    const misto = cfg.categoryPatterns.mixedLike.some((p) => categoria.includes(p));
-    const coerenza = azionario ? appetito : misto ? 0.5 : 1 - appetito;
-    const scarto = (coerenza - 0.5) * 2 * cfg.weights.riskBoostMax;
-    return cfg.weights.cost * costScore + cfg.weights.returns * returnScore + scarto;
-  };
-
-  return candidati
-    .map((f) => ({ f, p: punteggio(f), c: costoDi(f) ?? Number.POSITIVE_INFINITY }))
-    .sort((a, b) => b.p - a.p || a.c - b.c || a.f.id.localeCompare(b.f.id))
-    .map((x) => x.f);
-}
-
 const quartileBasso = (valori: number[]): number | null => {
   if (valori.length < 4) return null;
   const ordinati = [...valori].sort((a, b) => a - b);
@@ -147,7 +103,7 @@ export function consiglia(risposte: Risposte, opzioni: { massimo?: number } = {}
   }
   const orizzonte = risposte.orizzonte;
   const anni = ORIZZONTE_ANNI[orizzonte];
-  const rischio = RISCHIO[risposte.rischio!];
+  const profilo = { horizonYears: anni, riskPreference: RISCHIO[risposte.rischio!], hasFpn: false } as const;
 
   // soglia "tra i piu contenuti": primo quartile dei costi, per categoria, sull'orizzonte mostrato
   const soglieCosto = new Map<string, number | null>();
@@ -158,8 +114,7 @@ export function consiglia(risposte: Risposte, opzioni: { massimo?: number } = {}
     soglieCosto.set(categoria, quartileBasso(costi));
   }
 
-  const consigliati = classifica(IDONEI_GENERALE, rischio, anni)
-    .slice(0, massimo)
+  const consigliati = computeShortlist(IDONEI_GENERALE as PensionFund[], { ...profilo }, { maxResults: massimo })
     .map((f) => schedaPerSlug(f.id))
     .filter((s): s is SchedaPubblica => Boolean(s))
     .map((s) => motiviPer(s, orizzonte, anni, soglieCosto));
@@ -168,7 +123,7 @@ export function consiglia(risposte: Risposte, opzioni: { massimo?: number } = {}
     completo: true,
     orizzonteAnni: anni,
     consigliati,
-    fondoDiCategoria: fondoDiCategoriaPer(risposte, rischio, anni),
+    fondoDiCategoria: fondoDiCategoriaPer(risposte, profilo.riskPreference, anni),
   };
 }
 
@@ -181,7 +136,7 @@ function fondoDiCategoriaPer(risposte: Risposte, rischio: RiskPreference, anni: 
     .map((s) => PER_ID.get(s.slug))
     .filter((f): f is PensionFund => Boolean(f) && f!.chiusoNuoviAderenti !== true);
   // lo stesso punteggio del resto del sito, applicato ai soli comparti del fondo
-  const ordinati = classifica(dellaCategoria, rischio, anni);
+  const ordinati = computeShortlist(dellaCategoria, { horizonYears: anni, riskPreference: rischio, hasFpn: true }, { maxResults: dellaCategoria.length });
   const migliore = ordinati[0] ? schedaPerSlug(ordinati[0].id) ?? null : null;
   return { contratto, comparti: contratto.comparti, consigliato: migliore };
 }
