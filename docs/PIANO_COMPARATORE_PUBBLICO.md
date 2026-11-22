@@ -192,7 +192,25 @@ durata: conviene dirlo al cliente adesso, con questa data.
 * [x] F2 Motore del percorso (21/11/2026): domande in configurazione, punteggio proprio con costi all'orizzonte giusto, chiusi e negoziali esclusi dal generale, fondo di categoria a parte, 35 test. Da confrontare con il cliente: per un prudente a 7 anni i primi sono garantiti PIP con rating D/E, effetto del bonus alla categoria garantita nella configurazione
 * [x] F3 Risultati (22/11/2026): percorso a tre domande, risultati numerati con voto a stelle, costi all'orizzonte, fondo di categoria, stima in euro di oggi con TFR e datore, classifica. Resta aperta la rendita (vedi decisioni)
 * [x] F4 Schede ed elenco (21/11/2026): elenco con ricerca, filtri e ordinamento (393 comparti aperti, 489 con i chiusi), scheda di ognuno dei 489 comparti provata una per una, link diretti e tasto indietro funzionanti, 125 test in 6 file. Da fare con il cliente: se mostrare il rating; 8 documenti di Cattolica Previdenza sono su http
-* [ ] F5 Richiesta di ricontatto
+* [x] F5 Richiesta di ricontatto (22/11/2026): modulo con nome, email e telefono obbligatori e consenso, rotta `POST /api/pubblico/contatto`, invio SMTP, nessun dato personale conservato né nei log, difese contro gli abusi, 113 test. Resta da scegliere il fornitore di posta e da avere l'indirizzo di destinazione e il testo dell'informativa
 * [ ] F6 Grafica e accessibilità
 * [ ] F7 Versione di prova
 * [ ] F8 Correzioni e rilascio
+
+## Configurazione del sito pubblico (backend)
+
+Variabili `APP_PUBBLICO_*` documentate in `app/backend/config/pubblico.py`. Il servizio resta **spento** finché non sono impostate: la rotta
+risponde 503 `non_configurato` e il modulo lo dice all'utente. La password SMTP va solo in Secret Manager (`APP_PUBBLICO_SMTP_PASSWORD`),
+mai in `env_*.json`. Per il sito pubblico servono anche: la sua origine in `APP_CORS_ORIGINS` e `VITE_API_BASE` in fase di build.
+
+## Temi aperti, da affrontare
+
+* **GDPR.** Il sito raccoglie nome, email e telefono: Accademia è titolare, B.NEST responsabile del trattamento. L'atto di nomina ex art. 28
+  non è ancora scritto ed è condizione per la messa online. Si decide insieme.
+* **Rendita.** Le tavole dei coefficienti sono contenuto per abbonati nel comparatore dei consulenti (`/api/rendite/{albo}`). Nel meeting la
+  rendita è stata elencata tra le cose del sito pubblico: servirebbe calcolarla sul server restituendo solo il risultato, senza esporre le tavole.
+  La stima pubblica si ferma per ora al capitale.
+* **Punteggio e voto.** Il percorso ordina per costi e rendimenti all'orizzonte dell'utente; il voto a stelle misura rendimenti meno costi.
+  Un comparto in seconda posizione può avere un voto basso: da decidere se il voto entra nel punteggio.
+* **Marchio e dominio.** Vedi sezione 2.
+* **Fornitore di posta** per le richieste di contatto, con SPF e DKIM sul mittente.

@@ -8,6 +8,7 @@ import { Scheda } from './pagine/Scheda';
 import { Percorso } from './pagine/Percorso';
 import { Risultati } from './pagine/Risultati';
 import { Classifica } from './pagine/Classifica';
+import { Contatto } from './pagine/Contatto';
 import { NonTrovata, Segnaposto } from './pagine/Segnaposto';
 
 type Rotta = { modello: string; pagina: (parametri: Record<string, string>) => React.ReactNode };
@@ -20,7 +21,7 @@ const ROTTE: readonly Rotta[] = [
   { modello: '/classifica', pagina: () => <Classifica /> },
   { modello: '/fondi', pagina: () => <Elenco /> },
   { modello: '/fondo/:slug', pagina: (p) => <Scheda slug={p.slug} /> },
-  { modello: '/contatto', pagina: () => <Segnaposto titolo="Parla con un consulente" /> },
+  { modello: '/contatto', pagina: () => <Contatto /> },
   { modello: '/privacy', pagina: () => <Segnaposto titolo="Informativa privacy" /> },
   { modello: '/cookie', pagina: () => <Segnaposto titolo="Cookie" /> },
 ];

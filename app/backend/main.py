@@ -19,7 +19,8 @@ from backend.routes import (
     simulator,
     content,
     rendite,
-    sso
+    sso,
+    pubblico
 )
 from backend.middleware.request_id import RequestIDMiddleware
 from backend.middleware.logging import LoggingMiddleware
@@ -103,6 +104,7 @@ app.include_router(content.router, prefix="/api", tags=["content"])  # Guides & 
 app.include_router(admin.router, prefix="/api", tags=["admin"])  # Admin management
 app.include_router(admin_feedback.router, prefix="/api", tags=["admin", "feedback"])  # Admin feedback
 app.include_router(rendite.router, prefix="/api", tags=["rendite"])  # Coefficienti di rendita (premium)
+app.include_router(pubblico.router, prefix="/api", tags=["pubblico"])  # Sito pubblico: richiesta di contatto
 
 # Legacy routes
 app.include_router(protected.router)

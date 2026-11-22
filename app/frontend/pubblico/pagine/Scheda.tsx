@@ -192,7 +192,7 @@ export const ContenutoScheda: React.FC<{ scheda: SchedaPubblica }> = ({ scheda }
         <h2 className="text-xl font-bold">Vuoi un confronto su misura?</h2>
         <p className="mt-2 max-w-2xl text-white/90">Un consulente di Accademia Previdenza può guardare con te la tua situazione.</p>
         <Link
-          a="/contatto"
+          a={`/contatto?da=${encodeURIComponent(`/fondo/${scheda.slug}`)}`}
           className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-white px-6 font-semibold text-marchio-scuro transition-colors hover:bg-accento-chiaro"
         >
           Parla con un consulente

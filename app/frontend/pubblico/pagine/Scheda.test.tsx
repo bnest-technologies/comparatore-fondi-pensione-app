@@ -34,7 +34,8 @@ check('nessuna pagina mostra null, undefined, NaN o [object]',
   pagine.every(({ html }) => !/>[^<]*(null|undefined|NaN|\[object)[^<]*</.test(html)));
 check('nessun campo vuoto (<dd></dd>, <td></td>)', pagine.every(({ html }) => !/<dd[^>]*><\/dd>|<td[^>]*><\/td>/.test(html)));
 check('costi e rendimenti presenti come tabelle con didascalia', pagine.every(({ html }) => (html.match(/<caption/g) ?? []).length === 2));
-check('ogni pagina porta al contatto con un consulente', pagine.every(({ html }) => html.includes('href="/contatto"')));
+check('ogni pagina porta al contatto con un consulente, ricordando da quale scheda arriva',
+  pagine.every(({ s, html }) => html.includes(`href="/contatto?da=%2Ffondo%2F${s.slug}"`)));
 // 8 documenti di Cattolica Previdenza sono pubblicati dal fondo su http: non si forza https
 // senza sapere se il sito risponde. Si accettano solo http e https, mai altri schemi.
 check('i link esterni sono solo http o https, si aprono in nuova scheda e sono protetti',
