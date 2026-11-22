@@ -24,6 +24,8 @@
   --brand-primary-rgb: 25 107 36;
   --brand-primary-deep-rgb: 15 63 22;
   --brand-primary-bright-rgb: 78 167 46;
+  --brand-primary-strong: #196b24;
+  --brand-primary-strong-rgb: 25 107 36;
   --brand-accent-rgb: 142 216 115;
   --brand-accent-surface-rgb: 217 242 208;
   --brand-surface-rgb: 243 250 239;
@@ -88,29 +90,33 @@
 }
 
 :root[data-brand-style="institutional"] {
-  --brand-text: #333333;
-  --brand-primary: #104c25;
-  --brand-primary-deep: #0b351a;
-  --brand-primary-bright: #196b24;
+  /* Palette concordata con PrevidenzaPro: testo #0a0a0a, verde pieno #059669
+     (testo sopra #ffffff), sfondi neutri #fbfbfb al posto dei verdi chiari. */
+  --brand-text: #0a0a0a;
+  --brand-primary: #059669;
+  --brand-primary-deep: #065f46;
+  --brand-primary-bright: #059669;
+  --brand-primary-strong: #047857;
   --brand-accent: #9aca4f;
-  --brand-accent-surface: #e5f2d0;
-  --brand-surface: #f7fbf0;
+  --brand-accent-surface: #e5e5e5;
+  --brand-surface: #fbfbfb;
 
-  --brand-text-rgb: 51 51 51;
-  --brand-primary-rgb: 16 76 37;
-  --brand-primary-deep-rgb: 11 53 26;
-  --brand-primary-bright-rgb: 25 107 36;
+  --brand-text-rgb: 10 10 10;
+  --brand-primary-rgb: 5 150 105;
+  --brand-primary-deep-rgb: 6 95 70;
+  --brand-primary-bright-rgb: 5 150 105;
+  --brand-primary-strong-rgb: 4 120 87;
   --brand-accent-rgb: 154 202 79;
-  --brand-accent-surface-rgb: 229 242 208;
-  --brand-surface-rgb: 247 251 240;
+  --brand-accent-surface-rgb: 229 229 229;
+  --brand-surface-rgb: 251 251 251;
 
-  --brand-chart-1: #104c25;
+  --brand-chart-1: #059669;
   --brand-chart-2: #007c91;
   --brand-chart-3: #2463a5;
   --brand-chart-4: #8a5a00;
   --brand-chart-5: #7a2858;
   --brand-chart-6: #333333;
-  --brand-chart-1-rgb: 16 76 37;
+  --brand-chart-1-rgb: 5 150 105;
   --brand-chart-2-rgb: 0 124 145;
   --brand-chart-3-rgb: 36 99 165;
   --brand-chart-4-rgb: 138 90 0;
@@ -124,28 +130,30 @@
   --ranking-negative-border-rgb: 254 205 211;
   --ranking-negative-text-rgb: 190 18 60;
 
-  --brand-neutral-50-rgb: 247 251 240;
-  --brand-neutral-100-rgb: 229 242 208;
-  --brand-neutral-200-rgb: 213 231 184;
-  --brand-neutral-300-rgb: 184 215 136;
-  --brand-neutral-400-rgb: 154 202 79;
-  --brand-neutral-500-rgb: 78 167 46;
-  --brand-neutral-600-rgb: 25 107 36;
-  --brand-neutral-700-rgb: 51 51 51;
-  --brand-neutral-800-rgb: 16 76 37;
-  --brand-neutral-900-rgb: 11 53 26;
-  --brand-neutral-950-rgb: 7 36 18;
+  /* Scala neutra: grigi veri, non piu verdi. 50 e il neutro #fbfbfb;
+     dal 700 in su e il nero del testo #0a0a0a. */
+  --brand-neutral-50-rgb: 251 251 251;
+  --brand-neutral-100-rgb: 245 245 245;
+  --brand-neutral-200-rgb: 229 229 229;
+  --brand-neutral-300-rgb: 212 212 212;
+  --brand-neutral-400-rgb: 163 163 163;
+  --brand-neutral-500-rgb: 115 115 115;
+  --brand-neutral-600-rgb: 82 82 82;
+  --brand-neutral-700-rgb: 10 10 10;
+  --brand-neutral-800-rgb: 10 10 10;
+  --brand-neutral-900-rgb: 10 10 10;
+  --brand-neutral-950-rgb: 10 10 10;
 
-  --color-primary-50: #f7fbf0;
-  --color-primary-100: #e5f2d0;
-  --color-primary-200: #d5e7b8;
+  --color-primary-50: #fbfbfb;
+  --color-primary-100: #f5f5f5;
+  --color-primary-200: #e5e5e5;
   --color-primary-300: #b8d788;
   --color-primary-400: #9aca4f;
-  --color-primary-500: #4ea72e;
-  --color-primary-600: #196b24;
-  --color-primary-700: #104c25;
-  --color-primary-800: #0b351a;
-  --color-primary-900: #072412;
+  --color-primary-500: #059669;
+  --color-primary-600: #059669;
+  --color-primary-700: #047857;
+  --color-primary-800: #065f46;
+  --color-primary-900: #064e3b;
 }
 
 .dark {
