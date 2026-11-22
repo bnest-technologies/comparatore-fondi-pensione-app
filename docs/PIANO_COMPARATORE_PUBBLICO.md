@@ -208,8 +208,8 @@ durata: conviene dirlo al cliente adesso, con questa data.
 * [x] F3 Risultati (22/11/2026): percorso a tre domande, risultati numerati con voto a stelle, costi all'orizzonte, fondo di categoria, stima in euro di oggi con TFR e datore, classifica. Resta aperta la rendita (vedi decisioni)
 * [x] F4 Schede ed elenco (21/11/2026): elenco con ricerca, filtri e ordinamento (393 comparti aperti, 489 con i chiusi), scheda di ognuno dei 489 comparti provata una per una, link diretti e tasto indietro funzionanti, 125 test in 6 file. Da fare con il cliente: se mostrare il rating; 8 documenti di Cattolica Previdenza sono su http
 * [x] F5 Richiesta di ricontatto (22/11/2026): modulo con nome, email e telefono obbligatori e consenso, rotta `POST /api/pubblico/contatto`, invio SMTP, nessun dato personale conservato né nei log, difese contro gli abusi, 113 test. Resta da scegliere il fornitore di posta e da avere l'indirizzo di destinazione e il testo dell'informativa
-* [ ] F6 Grafica e accessibilità
-* [ ] F7 Versione di prova
+* [x] F6 Grafica e accessibilità (22/11/2026): pacchetto iniziale da 666 a 206 kB (dataset caricato a parte), font ospitato (niente richieste a Google), axe su 12 pagine a due larghezze senza violazioni, focus al cambio pagina, pagine legali provvisorie, intestazioni di sicurezza e noindex nella prova
+* [~] F7 Versione di prova (22/11/2026): online su https://accademia-previdenza-pubblico-test.web.app con backend di test in modalità prova (richiesta accettata ma non inviata). Elenco di verifica per il cliente in `docs/VERIFICA_CLIENTE_COMPARATORE_PUBBLICO.md`. La consegna formale, che fa partire i 10 giorni lavorativi, aspetta il materiale del cliente
 * [ ] F8 Correzioni e rilascio
 
 ## Configurazione del sito pubblico (backend)
@@ -230,3 +230,14 @@ mai in `env_*.json`. Per il sito pubblico servono anche: la sua origine in `APP_
   I nodi della scala sono una tabella sola, da ritoccare. Resta da decidere se il voto entri nel punteggio del percorso: oggi il percorso ordina
   per costi e rendimenti all'orizzonte dell'utente, e un comparto in seconda posizione può avere un voto basso.
 * **Fornitore di posta** per le richieste di contatto, con SPF e DKIM sul mittente.
+
+## Versione di prova: come si rilascia
+
+* Sito Firebase `accademia-previdenza-pubblico-test`, target `pubblicotest`. Rilascio: `scripts/deploy/deploy_frontend_pubblico.sh --env pubblico-test`
+  (configurazione da `infra/deploy/environments/pubblico-test.env.example`).
+* Backend di test: `APP_PUBBLICO_ENABLED=true` e `APP_PUBBLICO_MODALITA_PROVA=true`; l'origine del sito è in `APP_CORS_ORIGINS`.
+  **`APP_PUBBLICO_MODALITA_PROVA` non va mai impostata in produzione** (un test lo verifica su `env_prod.json`).
+* Nessun cookie, nessun tracciamento e nessuna richiesta a server di terzi: il sito carica solo risorse proprie e, al momento dell'invio del modulo,
+  il backend. La politica di sicurezza dei contenuti (CSP) lo impone.
+* Per la produzione: un secondo sito Firebase, `APP_CORS_ORIGINS` col dominio del cliente, `VITE_API_BASE` di produzione, CSP con l'indirizzo del backend
+  di produzione, destinatari e posta reali al posto della modalità prova.

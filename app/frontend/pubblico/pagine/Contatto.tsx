@@ -4,6 +4,7 @@ import { useTitolo } from '../componenti/Struttura';
 import { MODULO_VUOTO, costruisciRichiesta, origineSicura, valida, type Errori, type Modulo } from '../contatto/validazione';
 import { MESSAGGI_ERRORE, inviaRichiesta, type CodiceErrore } from '../contatto/invio';
 import { risposteDaRicerca } from '../percorso/indirizzo';
+import { VERSIONE_PROVA } from '../ambiente';
 
 const CAMPO = 'mt-1 block min-h-12 w-full rounded-lg border bg-white px-3 text-lg text-inchiostro';
 
@@ -87,6 +88,11 @@ export const Contatto: React.FC = () => {
         <p className="mt-4 text-lg" role="status">
           Grazie, {modulo.nome.split(' ')[0]}. Un consulente di Accademia Previdenza ti ricontatterà al recapito che ci hai lasciato.
         </p>
+        {VERSIONE_PROVA && (
+          <p role="note" className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950">
+            Versione di prova: questa richiesta non è stata inviata a nessuno.
+          </p>
+        )}
         <p className="mt-6">
           <Link a="/fondi" className="font-semibold text-marchio underline underline-offset-4">Continua a guardare i fondi</Link>
         </p>
