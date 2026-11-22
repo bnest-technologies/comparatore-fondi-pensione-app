@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import type { FundCategory, FundType } from '../../types';
-import { Link } from '../router';
+import { Link, useNavigazione } from '../router';
 import { useTitolo } from '../componenti/Struttura';
 import { Etichetta } from '../componenti/Etichetta';
 import { Voto } from '../componenti/Voto';
@@ -16,7 +16,8 @@ const CAMPO =
 
 export const Elenco: React.FC = () => {
   useTitolo('Tutti i fondi');
-  const [filtri, setFiltri] = useState<Filtri>(FILTRI_INIZIALI);
+  const { ricerca } = useNavigazione();
+  const [filtri, setFiltri] = useState<Filtri>(() => ({ ...FILTRI_INIZIALI, testo: new URLSearchParams(ricerca).get('q') ?? '' }));
   const [visibili, setVisibili] = useState(PER_PAGINA);
 
   const risultati = useMemo(() => filtra(SCHEDE, filtri), [filtri]);

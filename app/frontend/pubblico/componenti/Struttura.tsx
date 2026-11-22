@@ -12,6 +12,7 @@ export function useTitolo(titolo?: string): void {
 
 const VOCI_MENU = [
   { a: '/percorso', testo: 'Trova il tuo fondo' },
+  { a: '/classifica', testo: 'Classifica' },
   { a: '/fondi', testo: 'Tutti i fondi' },
   { a: '/contatto', testo: 'Parla con un consulente' },
 ] as const;

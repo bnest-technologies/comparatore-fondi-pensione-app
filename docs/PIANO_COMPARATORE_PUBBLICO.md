@@ -37,19 +37,25 @@ supporto diretto agli utenti finali.
 
 ## 2. Input del cliente
 
-Il contratto elenca cosa deve fornire il cliente per partire. Stato al 21/11/2026:
+Fonte: trascrizione del meeting del **2 novembre 2026** (Paolo, Alvise Gini, Andrea, Eugenio, Giovanni),
+`Meeting/20261102_Ripresa progetti simulatore previdenziale e comparatore fondi per retail.docx`.
 
-| Input | Stato | Come procedo nel frattempo |
+| Tema | Deciso nel meeting | Come è recepito |
 | --- | --- | --- |
-| Scopo e destinatari del sito | **non trovato**: la trascrizione del meeting non è nelle cartelle né in chat | ipotesi: pubblico non esperto, il sito genera contatti per i consulenti |
-| Elenco dei contratti di lavoro da coprire | non trovato | parto dai 32 fondi di categoria già in `data/Fondi di Categoria.csv`; la copertura finale è quella del cliente |
-| Email per le richieste di contatto | non trovato | è una configurazione: in sviluppo la richiesta va su un canale di prova |
-| Titolare dei dati e informativa privacy | non trovato | segnaposto con link; **senza questi non si va online** |
-| Dominio | non trovato | sviluppo su un sito Firebase dedicato, il dominio si collega alla fine |
-| Palette | **confermata**: quella di Accademia Previdenza | token del tema Accademia, un solo file |
+| Scopo | portare contatti ai consulenti (anche di Paolo e Andrea), dare visibilità alle SGR, educazione previdenziale | modulo di contatto e classifica |
+| Accesso | aperto e gratuito, **senza registrazione**; per la consulenza si lascia nome, email e telefono | F5 senza account |
+| Destinatari, in ordine | **1. autonomi** (anche forfettari), **2. giovani al primo impiego**, **3. dipendenti con fondo di categoria**; percorso e testi cambiano per gruppo | `TESTI_GRUPPO` e domande per gruppo |
+| Fondi mostrati | **tutti i 489** all'inizio; selezione solo quando arriveranno le SGR | nessuna selezione |
+| Classifica | sì: posizioni 1°, 2°, 3° e una sezione dei migliori degli ultimi tempi | pagina Classifica, numerazione nei risultati |
+| Voto | **voto a stelline** (score 0-10), lo stesso del comparatore dei consulenti, con avviso che non è un consiglio di acquisto; **non** la classe A-E | componente Voto |
+| TFR e datore | previsti nella stima | stima con TFR e contributo datore |
+| Grafica | mobile first, più chiara del moodboard | tema chiaro, mobile first |
+| Parere legale informazione/consulenza | lo fornisce il cliente | avvisi provvisori da validare |
+| Testi, articoli, newsletter | a carico del cliente (piano editoriale di sei mesi) | fuori dal contratto |
+| Marchio e dominio | **aperto**: marchio nuovo per il retail (ipotesi "punto pensione", "fondo pensione per te"), probabilmente non "Accademia Previdenza" | nome e logo in un punto solo; un marchio nuovo è escluso dal contratto |
 
-Nessuno di questi blocca la costruzione. Bloccano la **consegna della versione di
-prova** (le due settimane partono dal materiale completo) e la **messa online**.
+Ancora non ricevuti: email di destinazione dei contatti, titolare dei dati e informativa privacy, dominio, elenco finale dei contratti.
+Nessuno blocca la costruzione; bloccano la **versione di prova** (le due settimane partono dal materiale completo) e la **messa online**.
 
 ## 3. Decisioni di architettura
 
@@ -184,7 +190,7 @@ durata: conviene dirlo al cliente adesso, con questa data.
 * [x] F0 Fondamenta (21/11/2026): sito in `app/frontend/pubblico/`, tema Accademia, router, build `dist-pubblico` pulita, 13 test del router
 * [x] F1 Dati pubblici (21/11/2026): 489 schede con slug univoco, 96 comparti chiusi riconosciuti, 34 test. Lacune nei dati da completare con il cliente: Fondosanità (3 comparti) senza contratto di riferimento; Fopdire presente nell'elenco dei fondi di categoria ma assente dal dataset; 12 comparti senza dati sui costi
 * [x] F2 Motore del percorso (21/11/2026): domande in configurazione, punteggio proprio con costi all'orizzonte giusto, chiusi e negoziali esclusi dal generale, fondo di categoria a parte, 35 test. Da confrontare con il cliente: per un prudente a 7 anni i primi sono garantiti PIP con rating D/E, effetto del bonus alla categoria garantita nella configurazione
-* [ ] F3 Risultati
+* [x] F3 Risultati (22/11/2026): percorso a tre domande, risultati numerati con voto a stelle, costi all'orizzonte, fondo di categoria, stima in euro di oggi con TFR e datore, classifica. Resta aperta la rendita (vedi decisioni)
 * [x] F4 Schede ed elenco (21/11/2026): elenco con ricerca, filtri e ordinamento (393 comparti aperti, 489 con i chiusi), scheda di ognuno dei 489 comparti provata una per una, link diretti e tasto indietro funzionanti, 125 test in 6 file. Da fare con il cliente: se mostrare il rating; 8 documenti di Cattolica Previdenza sono su http
 * [ ] F5 Richiesta di ricontatto
 * [ ] F6 Grafica e accessibilità

@@ -6,6 +6,8 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
  */
 type Navigazione = {
   percorso: string;
+  /** Parte dell'indirizzo dopo il punto interrogativo, compreso il "?" (o stringa vuota) */
+  ricerca: string;
   vai: (indirizzo: string, opzioni?: { sostituisci?: boolean }) => void;
 };
 
@@ -13,9 +15,10 @@ const Contesto = createContext<Navigazione | null>(null);
 
 export const Router: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [percorso, setPercorso] = useState(() => window.location.pathname);
+  const [ricerca, setRicerca] = useState(() => window.location.search ?? '');
 
   useEffect(() => {
-    const aggiorna = () => setPercorso(window.location.pathname);
+    const aggiorna = () => { setPercorso(window.location.pathname); setRicerca(window.location.search ?? ''); };
     window.addEventListener('popstate', aggiorna);
     return () => window.removeEventListener('popstate', aggiorna);
   }, []);
@@ -26,10 +29,11 @@ export const Router: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     if (opzioni?.sostituisci) window.history.replaceState(null, '', indirizzo);
     else window.history.pushState(null, '', indirizzo);
     setPercorso(window.location.pathname);
+    setRicerca(window.location.search ?? '');
     window.scrollTo(0, 0);
   }, []);
 
-  const valore = useMemo(() => ({ percorso, vai }), [percorso, vai]);
+  const valore = useMemo(() => ({ percorso, ricerca, vai }), [percorso, ricerca, vai]);
   return <Contesto.Provider value={valore}>{children}</Contesto.Provider>;
 };
 

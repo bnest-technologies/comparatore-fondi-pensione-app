@@ -57,6 +57,10 @@ const nulliVoto = perVoto.findIndex((s) => s.voto.punteggio === null);
 check('per voto: dal piu alto al piu basso', perVoto.slice(0, nulliVoto < 0 ? undefined : nulliVoto)
   .every((s, i, a) => i === 0 || (a[i - 1].voto.punteggio as number) >= (s.voto.punteggio as number)));
 check('per voto: chi non ha il voto va in fondo', nulliVoto < 0 || perVoto.slice(nulliVoto).every((s) => s.voto.punteggio === null));
+const perRecente = filtra(SCHEDE, F({ ordine: 'recente' }));
+const nulliRec = perRecente.findIndex((s) => s.rendimenti.a1 === null);
+check('per rendimento recente: dal piu alto al piu basso', perRecente.slice(0, nulliRec < 0 ? undefined : nulliRec)
+  .every((s, i, a) => i === 0 || (a[i - 1].rendimenti.a1 as number) >= (s.rendimenti.a1 as number)));
 check('ordinare non cambia quanti sono', perNome.length === perCosto.length && perCosto.length === perRend.length);
 check('l\'elenco originale non viene modificato', SCHEDE[0] === SCHEDE[0] && SCHEDE.length === 489);
 
