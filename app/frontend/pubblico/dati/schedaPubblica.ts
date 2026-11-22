@@ -1,6 +1,7 @@
 import type { FundCategory, FundType, PensionFund } from '../../types';
 import { CATEGORY_MAP } from '../../constants';
 import { ratingStarsFromScore } from '../../utils/fundRating';
+import { votoPubblico } from './votoPubblico';
 import { pensionFundsData } from '../../data/funds';
 
 /**
@@ -37,10 +38,11 @@ export type SchedaPubblica = {
   costiDettaglio: PensionFund['costiDettaglio'];
   composizione: { azionario: string | null; obbligazionario: string | null };
   /**
-   * Voto proprietario di Accademia Previdenza: punteggio da 0 a 10 e stelle (mezze stelle, da 0 a 5).
-   * E lo stesso del comparatore per i consulenti. La classe A-E non si mostra al pubblico.
+   * Voto proprietario di Accademia Previdenza, in scala di lettura per il pubblico (da 2 a 10, vedi
+   * votoPubblico.ts) e stelle a mezzi punti (da 0 a 5). L'ordine dei comparti e quello del voto dei
+   * consulenti, che resta in `punteggioGrezzo`. La classe A-E non si mostra al pubblico.
    */
-  voto: { punteggio: number | null; stelle: number | null; motivoAssenza: string | null };
+  voto: { punteggio: number | null; punteggioGrezzo: number | null; stelle: number | null; motivoAssenza: string | null };
   sitoWeb: string | null;
   notaInformativaUrl: string | null;
   dataInizioQuotazione: string | null;
@@ -71,8 +73,9 @@ export function daComparto(f: PensionFund): SchedaPubblica {
     costiDettaglio: f.costiDettaglio,
     composizione: { azionario: f.assetAllocation.azionario, obbligazionario: f.assetAllocation.obbligazionario },
     voto: {
-      punteggio: f.rating?.ratingScore ?? null,
-      stelle: ratingStarsFromScore(f.rating?.ratingScore ?? null),
+      punteggio: votoPubblico(f.rating?.ratingScore),
+      punteggioGrezzo: f.rating?.ratingScore ?? null,
+      stelle: ratingStarsFromScore(votoPubblico(f.rating?.ratingScore)),
       motivoAssenza: f.rating?.ratingScore == null ? (f.rating?.motivoEsclusione ?? 'Dati insufficienti') : null,
     },
     sitoWeb: f.sitoWeb,

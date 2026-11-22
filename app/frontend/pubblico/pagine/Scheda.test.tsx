@@ -47,7 +47,7 @@ check('nessun link javascript: o data:', pagine.every(({ html }) => !/href="(jav
 
 console.log('== voto a stelle ==');
 check('ogni scheda ha la sezione del voto con la cautela sul consiglio di acquisto',
-  pagine.every(({ html }) => html.includes('Il voto di Accademia Previdenza') && html.includes('non un consiglio di acquisto')));
+  pagine.every(({ html }) => html.includes('Il voto di Accademia Previdenza') && html.includes('non è un consiglio di acquisto') && html.includes('scala di lettura semplificata')));
 const votate = pagine.filter(({ s }) => s.voto.punteggio !== null);
 check('con il voto: punteggio in italiano e descrizione per chi usa lo screen reader',
   votate.length > 400 && votate.every(({ s, html }) => html.includes(Math.max(0, Math.min(10, s.voto.punteggio!)).toFixed(1).replace('.', ',') + ' su 10') && /role="img" aria-label="Voto /.test(html)));

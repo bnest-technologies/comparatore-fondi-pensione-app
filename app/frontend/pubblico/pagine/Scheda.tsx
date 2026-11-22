@@ -106,7 +106,7 @@ export const ContenutoScheda: React.FC<{ scheda: SchedaPubblica }> = ({ scheda }
           Mette insieme i rendimenti del comparto negli ultimi anni e i suoi costi: il voto sale quando i rendimenti superano i costi.
         </p>
         <p className="mt-2 text-sm text-inchiostro/80">
-          È una valutazione proprietaria di Accademia Previdenza, non un consiglio di acquisto né una raccomandazione di investimento.
+          È una valutazione proprietaria di Accademia Previdenza, espressa su una scala di lettura semplificata che serve a confrontare i comparti tra loro: non è un consiglio di acquisto né una raccomandazione di investimento.
         </p>
       </Sezione>
 

@@ -52,10 +52,25 @@ Fonte: trascrizione del meeting del **2 novembre 2026** (Paolo, Alvise Gini, And
 | Grafica | mobile first, più chiara del moodboard | tema chiaro, mobile first |
 | Parere legale informazione/consulenza | lo fornisce il cliente | avvisi provvisori da validare |
 | Testi, articoli, newsletter | a carico del cliente (piano editoriale di sei mesi) | fuori dal contratto |
-| Marchio e dominio | **aperto**: marchio nuovo per il retail (ipotesi "punto pensione", "fondo pensione per te"), probabilmente non "Accademia Previdenza" | nome e logo in un punto solo; un marchio nuovo è escluso dal contratto |
+| Marchio | **resta Accademia Previdenza**: è la decisione più recente, confermata il 22/11/2026 (nel meeting si era parlato di un marchio nuovo per il retail, ipotesi "punto pensione") | nome e logo di Accademia, un marchio nuovo resta escluso dal contratto |
 
-Ancora non ricevuti: email di destinazione dei contatti, titolare dei dati e informativa privacy, dominio, elenco finale dei contratti.
+Ancora non ricevuti: vedi "Cosa serve dal cliente, in concreto" qui sotto.
 Nessuno blocca la costruzione; bloccano la **versione di prova** (le due settimane partono dal materiale completo) e la **messa online**.
+
+### Cosa serve dal cliente, in concreto
+
+Sono i punti dell'art. 4 del contratto. Scopo e destinatari sono già arrivati con il meeting del 2 novembre. Restano cinque cose, **entro mercoledì 9 dicembre**
+per tenere il rilascio al 15 gennaio:
+
+1. **Indirizzo email (uno o più) che riceve le richieste di contatto**: chi, in Accademia Previdenza, richiama le persone.
+2. **Titolare del trattamento dei dati e informativa privacy**, con la cookie policy: sono testi legali, esclusi dal contratto. Senza il sito non va online.
+3. **Avvertenze su informazione e consulenza**: il parere legale lo fornisce il cliente (detto nel meeting); noi ne mettiamo una versione provvisoria.
+4. **Dominio** su cui pubblicare il sito (per esempio un sottodominio di accademiaprevidenza.it) e chi può creare il record DNS.
+5. **Conferma dei contratti di lavoro da coprire**: partiamo dai 32 dei fondi di categoria COVIP, già nei dati. Serve solo un sì o le modifiche; in più, Fondosanità
+   non ha il contratto di riferimento nei dati e Fopdire è nell'elenco ma assente dal dataset.
+
+Non si chiede al cliente: il fornitore di posta (lo scegliamo noi, con mittente B.NEST, così non serve toccare il loro DNS), la rendita (se ne parla più avanti),
+il marchio (resta Accademia Previdenza).
 
 ## 3. Decisioni di architettura
 
@@ -207,10 +222,11 @@ mai in `env_*.json`. Per il sito pubblico servono anche: la sua origine in `APP_
 
 * **GDPR.** Il sito raccoglie nome, email e telefono: Accademia è titolare, B.NEST responsabile del trattamento. L'atto di nomina ex art. 28
   non è ancora scritto ed è condizione per la messa online. Si decide insieme.
-* **Rendita.** Le tavole dei coefficienti sono contenuto per abbonati nel comparatore dei consulenti (`/api/rendite/{albo}`). Nel meeting la
-  rendita è stata elencata tra le cose del sito pubblico: servirebbe calcolarla sul server restituendo solo il risultato, senza esporre le tavole.
-  La stima pubblica si ferma per ora al capitale.
-* **Punteggio e voto.** Il percorso ordina per costi e rendimenti all'orizzonte dell'utente; il voto a stelle misura rendimenti meno costi.
-  Un comparto in seconda posizione può avere un voto basso: da decidere se il voto entra nel punteggio.
-* **Marchio e dominio.** Vedi sezione 2.
+* **Rendita.** Segnalata, da chiedere al cliente più in là (decisione del 22/11/2026). Le tavole dei coefficienti sono contenuto per abbonati
+  nel comparatore dei consulenti (`/api/rendite/{albo}`); nel meeting la rendita è stata elencata tra le cose del sito pubblico. Servirebbe calcolarla
+  sul server restituendo solo il risultato, senza esporre le tavole. La stima pubblica si ferma per ora al capitale.
+* **Scala del voto.** Per il pubblico il voto usa una scala più morbida (`pubblico/dati/votoPubblico.ts`): la mediana passa da 0,9 a 3,5 su 10, il massimo
+  resta 9,7, nessun comparto scende sotto 2 e l'ordine dei comparti non cambia. Il voto grezzo, quello dei consulenti, resta in `punteggioGrezzo`.
+  I nodi della scala sono una tabella sola, da ritoccare. Resta da decidere se il voto entri nel punteggio del percorso: oggi il percorso ordina
+  per costi e rendimenti all'orizzonte dell'utente, e un comparto in seconda posizione può avere un voto basso.
 * **Fornitore di posta** per le richieste di contatto, con SPF e DKIM sul mittente.
