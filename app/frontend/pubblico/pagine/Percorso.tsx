@@ -33,9 +33,14 @@ export const Percorso: React.FC = () => {
   const [risposte, setRisposte] = useState<Risposte>(() => risposteDaRicerca(ricerca));
   const [passo, setPasso] = useState(0);
   const titolo = useRef<HTMLHeadingElement>(null);
+  const primaVolta = useRef(true);
 
   // a ogni cambio di domanda il focus passa al titolo, cosi chi usa uno screen reader sa dove si trova
   useEffect(() => {
+    if (primaVolta.current) {
+      primaVolta.current = false;
+      return;
+    }
     titolo.current?.focus();
   }, [passo]);
 

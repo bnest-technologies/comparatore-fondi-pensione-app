@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
+import { VERSIONE_PROVA } from '../ambiente';
 import { Link, useNavigazione } from '../router';
 
 const NOME_SITO = 'Accademia Previdenza';
@@ -75,8 +76,25 @@ export const PiePagina: React.FC = () => (
 );
 
 /** Cornice comune a tutte le pagine: collegamento "vai al contenuto", intestazione, corpo e piè di pagina. */
-export const Struttura: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+export const Struttura: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { percorso } = useNavigazione();
+  const primaVolta = useRef(true);
+  // al cambio di pagina il focus passa al contenuto: chi usa lo screen reader sente che la pagina e cambiata
+  useEffect(() => {
+    if (primaVolta.current) {
+      primaVolta.current = false;
+      return;
+    }
+    document.getElementById('contenuto')?.focus({ preventScroll: true });
+  }, [percorso]);
+
+  return (
   <div className="flex min-h-screen flex-col">
+    {VERSIONE_PROVA && (
+      <aside aria-label="Avviso: versione di prova" className="bg-amber-100 px-4 py-2 text-center text-sm font-semibold text-amber-950">
+        Versione di prova: i contenuti sono in lavorazione e le richieste di contatto non vengono inviate.
+      </aside>
+    )}
     <a
       href="#contenuto"
       className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:text-marchio"
@@ -84,9 +102,10 @@ export const Struttura: React.FC<{ children: React.ReactNode }> = ({ children })
       Vai al contenuto
     </a>
     <Intestazione />
-    <main id="contenuto" className="flex-1">
+    <main id="contenuto" tabIndex={-1} className="flex-1 focus-visible:ring-0">
       {children}
     </main>
     <PiePagina />
   </div>
-);
+  );
+};

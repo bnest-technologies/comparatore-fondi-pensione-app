@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Link } from '../router';
 import { useTitolo } from '../componenti/Struttura';
+
+const MiglioriFondi = lazy(() => import('../componenti/MiglioriFondi'));
 
 const PASSI = [
   { numero: '1', titolo: 'Rispondi a tre domande', testo: 'Poche scelte semplici per capire che tipo di fondo ti somiglia.' },
@@ -53,6 +55,10 @@ export const Home: React.FC = () => {
           ))}
         </ol>
       </section>
+
+      <Suspense fallback={<div className="h-72" aria-hidden="true" />}>
+        <MiglioriFondi />
+      </Suspense>
     </>
   );
 };

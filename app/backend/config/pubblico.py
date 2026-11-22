@@ -15,6 +15,9 @@ Variabili (prefisso APP_PUBBLICO_):
     APP_PUBBLICO_CONSENSO_VERSIONE   versione dell'informativa privacy che l'utente ha accettato
     APP_PUBBLICO_RICHIESTE_PER_ORA   richieste ammesse per indirizzo IP in un'ora (default 5)
     APP_PUBBLICO_TEMPO_MINIMO_MS     tempo minimo di compilazione del modulo (default 2000)
+    APP_PUBBLICO_MODALITA_PROVA      "true" solo sull'ambiente di PROVA: la richiesta viene accettata ma NON
+                                     inviata a nessuno (non servono destinatari ne posta). Serve a mostrare il
+                                     modulo al cliente prima di avere i suoi indirizzi. Mai in produzione.
 """
 from __future__ import annotations
 
@@ -58,11 +61,16 @@ class ConfigPubblico:
     consenso_versione: str = ""
     richieste_per_ora: int = 5
     tempo_minimo_ms: int = 2000
+    modalita_prova: bool = False
 
     @property
     def configurato(self) -> bool:
-        """Pronto a inviare: abilitato, con destinatari, mittente e server di posta."""
-        return bool(self.enabled and self.destinatari and self.mittente and self.smtp_host)
+        """Pronto: abilitato e, o in modalita di prova, o con destinatari, mittente e server di posta."""
+        if not self.enabled:
+            return False
+        if self.modalita_prova:
+            return True
+        return bool(self.destinatari and self.mittente and self.smtp_host)
 
 
 @lru_cache(maxsize=1)
@@ -78,6 +86,7 @@ def get_config_pubblico() -> ConfigPubblico:
         consenso_versione=(os.getenv("APP_PUBBLICO_CONSENSO_VERSIONE") or "").strip(),
         richieste_per_ora=_intero("APP_PUBBLICO_RICHIESTE_PER_ORA", 5, 1, 1000),
         tempo_minimo_ms=_intero("APP_PUBBLICO_TEMPO_MINIMO_MS", 2000, 0, 60000),
+        modalita_prova=_flag("APP_PUBBLICO_MODALITA_PROVA"),
     )
 
 

@@ -88,6 +88,56 @@ class TestConfigurazione:
             assert "SMTP_PASSWORD" not in env.read_text(encoding="utf-8"), env.name
 
 
+class TestModalitaProva:
+    """Sull'ambiente di prova il modulo funziona ma non spedisce nulla: il cliente lo prova prima di darci gli indirizzi."""
+
+    @pytest.fixture
+    def prova(self, monkeypatch, ambiente):
+        for v in ("APP_PUBBLICO_DESTINATARI", "APP_PUBBLICO_MITTENTE", "APP_PUBBLICO_SMTP_HOST"):
+            monkeypatch.delenv(v)
+        monkeypatch.setenv("APP_PUBBLICO_MODALITA_PROVA", "true")
+        reset_config_pubblico()
+
+    def test_e_spenta_di_default(self, ambiente):
+        from backend.config.pubblico import get_config_pubblico
+        assert get_config_pubblico().modalita_prova is False
+
+    def test_senza_destinatari_ne_posta_accetta_la_richiesta(self, client, prova):
+        r = _post(client)
+        assert r.status_code == 202 and r.json() == {"esito": "inviata"}
+
+    def test_non_usa_la_posta(self, client, prova, monkeypatch):
+        from backend.services import invio_email
+        def vietato(*a, **k): raise AssertionError("in modalita di prova non si apre nessuna connessione SMTP")
+        monkeypatch.setattr(invio_email.smtplib, "SMTP", vietato)
+        assert _post(client).status_code == 202
+
+    def test_il_sender_e_quello_di_prova(self, prova):
+        from backend.config.pubblico import get_config_pubblico
+        from backend.services.invio_email import InvioProva, get_invio_email
+        assert isinstance(get_invio_email(get_config_pubblico()), InvioProva)
+
+    def test_se_il_servizio_e_spento_resta_spento_anche_in_prova(self, client, prova, monkeypatch):
+        monkeypatch.setenv("APP_PUBBLICO_ENABLED", "false")
+        reset_config_pubblico()
+        assert _post(client).status_code == 503
+
+    def test_le_difese_valgono_anche_in_prova(self, client, prova):
+        assert _post(client, ms_compilazione=100).status_code == 429
+        assert _post(client, consenso=False).status_code == 422
+
+    def test_niente_dati_nei_log_neanche_in_prova(self, client, prova, caplog):
+        with caplog.at_level(logging.DEBUG):
+            _post(client)
+        assert "mario" not in caplog.text.lower() and "example.com" not in caplog.text.lower()
+        assert "non inviata" in caplog.text
+
+    def test_nessun_env_di_produzione_la_attiva(self):
+        import pathlib
+        radice = pathlib.Path(__file__).resolve().parents[2]
+        assert "MODALITA_PROVA" not in (radice / "env_prod.json").read_text(encoding="utf-8")
+
+
 class TestInvio:
     def test_richiesta_valida_parte_verso_i_destinatari_del_cliente(self, client, invio):
         r = _post(client)

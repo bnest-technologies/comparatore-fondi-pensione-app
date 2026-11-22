@@ -19,6 +19,9 @@
         ],
         "apptest": [
           "accademia-previdenza-test"
+        ],
+        "pubblicotest": [
+          "accademia-previdenza-pubblico-test"
         ]
       }
     }

@@ -74,5 +74,14 @@ class InvioSmtp:
         await asyncio.to_thread(self._invia_sincrono, messaggio)
 
 
+class InvioProva:
+    """Non invia nulla: per l'ambiente di prova. Registra solo che una richiesta e arrivata, senza dati."""
+
+    async def invia(self, *, a: Sequence[str], oggetto: str, corpo: str, rispondi_a: Optional[str] = None) -> None:
+        logger.info("richiesta di contatto ricevuta in modalita di prova: non inviata a nessuno")
+
+
 def get_invio_email(config: ConfigPubblico) -> InvioEmail:
+    if config.modalita_prova:
+        return InvioProva()
     return InvioSmtp(config)

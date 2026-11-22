@@ -12,10 +12,21 @@ import react from '@vitejs/plugin-react';
  *   pnpm dev:pubblico     sviluppo locale su http://localhost:3100
  *   pnpm build:pubblico   genera dist-pubblico/
  */
+/** Nella versione di prova (VITE_VERSIONE_PROVA=1) chiede ai motori di ricerca di non indicizzare il sito. */
+const noindexInProva = () => ({
+  name: 'noindex-in-prova',
+  transformIndexHtml(html: string) {
+    if (process.env.VITE_VERSIONE_PROVA !== '1') return html;
+    const aggiunta = '<meta name="robots" content="noindex, nofollow" />';
+    return html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />
+    ${aggiunta}`);
+  },
+});
+
 export default defineConfig({
   root: path.resolve(__dirname, 'pubblico'),
   publicDir: path.resolve(__dirname, 'pubblico/public'),
-  plugins: [react()],
+  plugins: [react(), noindexInProva()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, '.'),
