@@ -20,6 +20,7 @@ from backend.routes import (
     content,
     rendite,
     sso,
+    commerciale,
     pubblico
 )
 from backend.middleware.request_id import RequestIDMiddleware
@@ -105,6 +106,7 @@ app.include_router(admin.router, prefix="/api", tags=["admin"])  # Admin managem
 app.include_router(admin_feedback.router, prefix="/api", tags=["admin", "feedback"])  # Admin feedback
 app.include_router(rendite.router, prefix="/api", tags=["rendite"])  # Coefficienti di rendita (premium)
 app.include_router(pubblico.router, prefix="/api", tags=["pubblico"])  # Sito pubblico: richiesta di contatto
+app.include_router(commerciale.router, prefix="/api", tags=["commerciale"])  # Abbonamenti da PrevidenzaPro
 
 # Legacy routes
 app.include_router(protected.router)
