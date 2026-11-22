@@ -4,7 +4,7 @@ import type { SchedaPubblica } from './schedaPubblica';
 /**
  * Ricerca e filtri dell'elenco dei fondi. Logica pura, senza React, provata con test.
  */
-export type Ordine = 'nome' | 'costo' | 'rendimento';
+export type Ordine = 'nome' | 'costo' | 'rendimento' | 'voto';
 
 export type Filtri = {
   testo: string;
@@ -47,6 +47,7 @@ export function filtra(schede: readonly SchedaPubblica[], filtri: Filtri): Sched
 
   const nome = (a: SchedaPubblica, b: SchedaPubblica) => a.fondo.localeCompare(b.fondo, 'it') || a.comparto.localeCompare(b.comparto, 'it');
   if (filtri.ordine === 'costo') return result(risultato, (a, b) => ultimiSeNulli(a.isc.a10, b.isc.a10, true) || nome(a, b));
+  if (filtri.ordine === 'voto') return result(risultato, (a, b) => ultimiSeNulli(a.voto.punteggio, b.voto.punteggio, false) || nome(a, b));
   if (filtri.ordine === 'rendimento') return result(risultato, (a, b) => ultimiSeNulli(a.rendimenti.a10, b.rendimenti.a10, false) || nome(a, b));
   return result(risultato, nome);
 }

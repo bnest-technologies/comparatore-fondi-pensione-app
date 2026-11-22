@@ -3,6 +3,7 @@ import type { FundCategory, FundType } from '../../types';
 import { Link } from '../router';
 import { useTitolo } from '../componenti/Struttura';
 import { Etichetta } from '../componenti/Etichetta';
+import { Voto } from '../componenti/Voto';
 import { ETICHETTE_TIPO, SCHEDE } from '../dati/schedaPubblica';
 import { FILTRI_INIZIALI, filtra, type Filtri, type Ordine } from '../dati/ricerca';
 import { percentuale } from '../dati/formati';
@@ -70,6 +71,7 @@ export const Elenco: React.FC = () => {
           <span className="text-sm font-semibold">Ordina per</span>
           <select value={filtri.ordine} onChange={(e) => cambia({ ordine: e.target.value as Ordine })} className={CAMPO}>
             <option value="nome">Nome</option>
+            <option value="voto">Voto più alto</option>
             <option value="costo">Costo più basso (a 10 anni)</option>
             <option value="rendimento">Rendimento più alto (10 anni)</option>
           </select>
@@ -103,7 +105,8 @@ export const Elenco: React.FC = () => {
                 <Etichetta tono="verde">{s.categoriaEtichetta}</Etichetta>
                 {s.chiusoNuoviAderenti && <Etichetta tono="avviso">Chiuso ai nuovi iscritti</Etichetta>}
               </span>
-              <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
+              <span className="mt-4 block"><Voto voto={s.voto} compatto /></span>
+              <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
                 <div>
                   <dt className="text-inchiostro/80">Costo a 10 anni</dt>
                   <dd className="text-base font-bold tabular-nums">{percentuale(s.isc.a10)}</dd>

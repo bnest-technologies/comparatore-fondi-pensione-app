@@ -4,7 +4,7 @@
  */
 import { SCHEDE, eProponibile } from '../dati/schedaPubblica';
 import { CONTRATTI, creaIdContratto } from '../dati/fondiDiCategoria';
-import { ORIZZONTE_ANNI, eCompleto, type Orizzonte, type Rischio, type Risposte, type Situazione } from './domande';
+import { DOMANDE, ORIZZONTE_ANNI, TESTI_GRUPPO, eCompleto, type Orizzonte, type Rischio, type Risposte, type Situazione } from './domande';
 import { ELENCO_CONTRATTI, annoIsc, categoriePerOrizzonte, consiglia, iscPerOrizzonte } from './motore';
 
 let passati = 0, falliti = 0;
@@ -15,7 +15,7 @@ function check(nome: string, ok: boolean, dettaglio = '') {
 
 const ORIZZONTI: Orizzonte[] = ['breve', 'medio', 'lungo'];
 const RISCHI: Rischio[] = ['basso', 'medio', 'alto'];
-const SITUAZIONI: Situazione[] = ['dipendente', 'autonomo', 'altro'];
+const SITUAZIONI: Situazione[] = ['autonomo', 'primo-impiego', 'dipendente', 'altro'];
 const R = (situazione: Situazione, orizzonte: Orizzonte, rischio: Rischio, contratto?: string): Risposte =>
   ({ situazione, orizzonte, rischio, ...(contratto ? { contratto } : {}) });
 
@@ -25,7 +25,7 @@ check('senza la terza risposta il percorso non e completo', !incompleto.completo
 check('eCompleto non richiede il contratto', eCompleto(R('dipendente', 'medio', 'basso')));
 check('nessuna risposta: nessun risultato', !consiglia({}).completo);
 
-console.log('== per ogni combinazione di risposte (27) ==');
+console.log('== per ogni combinazione di risposte (36) ==');
 const combinazioni = SITUAZIONI.flatMap((s) => ORIZZONTI.flatMap((o) => RISCHI.map((r) => R(s, o, r))));
 let tutteConRisultati = true, nessunChiuso = true, nessunNegoziale = true, categorieCoerenti = true, senzaDoppioni = true;
 const comparsi = new Set<string>();
@@ -83,6 +83,9 @@ check('ogni contratto restituisce il proprio fondo e solo i suoi comparti', cate
 check('per la maggior parte dei casi c\'e anche il comparto piu adatto', conMigliore >= CONTRATTI.length * 3 * 0.6, String(conMigliore));
 check('un autonomo non vede il fondo di categoria, anche se un contratto e rimasto nella risposta',
   consiglia(R('autonomo', 'medio', 'medio', CONTRATTI[0].id)).fondoDiCategoria === null);
+check('chi e al primo impiego puo vedere il fondo di categoria del proprio contratto',
+  consiglia(R('primo-impiego', 'lungo', 'medio', CONTRATTI[0].id)).fondoDiCategoria?.contratto.id === CONTRATTI[0].id);
+check('chi risponde "altro" non vede il fondo di categoria', consiglia(R('altro', 'medio', 'medio', CONTRATTI[0].id)).fondoDiCategoria === null);
 check('un dipendente che salta la domanda non vede il fondo di categoria',
   consiglia(R('dipendente', 'medio', 'medio')).fondoDiCategoria === null);
 check('contratto sconosciuto: nessun fondo di categoria e nessun errore',
@@ -122,6 +125,12 @@ check('un comparto senza dati sui costi non viene mai proposto', conDatiOk);
 const prudenteBreve = consiglia(R('altro', 'breve', 'basso')).consigliati;
 check('7 anni, prudente: nessun proposto costa 2% o piu', prudenteBreve.every((c) => (c.isc ?? 99) < 2),
   prudenteBreve.map((c) => c.isc).join(', '));
+
+console.log('== testi per gruppo di destinatari ==');
+check('ogni gruppo ha titolo e introduzione', SITUAZIONI.every((g) => TESTI_GRUPPO[g].titolo.length > 10 && TESTI_GRUPPO[g].introduzione.length > 30));
+check('i testi descrivono, non raccomandano', SITUAZIONI.every((g) => !/consigli|raccomand|dovresti|devi |suggeri/i.test(TESTI_GRUPPO[g].introduzione)));
+check('gli autonomi sono il primo gruppo proposto', DOMANDE.situazione.opzioni[0].valore === 'autonomo' && DOMANDE.situazione.opzioni[1].valore === 'primo-impiego');
+check('una opzione per ogni gruppo', DOMANDE.situazione.opzioni.length === SITUAZIONI.length);
 
 console.log('== spiegazioni ==');
 const tutteLeFrasi = combinazioni.flatMap((r) => consiglia(r).consigliati.flatMap((c) => c.motivi));

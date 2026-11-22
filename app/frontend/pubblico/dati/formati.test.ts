@@ -2,7 +2,7 @@
  * Test della formattazione per il pubblico.
  * Eseguire: npx tsx pubblico/dati/formati.test.ts
  */
-import { NON_DISPONIBILE, euro, percentuale, testoOnd, urlEsterno } from './formati';
+import { NON_DISPONIBILE, euro, percentuale, testoOnd, urlEsterno, votoTesto } from './formati';
 
 let passati = 0, falliti = 0;
 function check(nome: string, ok: boolean, dettaglio = '') {
@@ -29,6 +29,12 @@ console.log('== testo ==');
 check('spazi in eccesso tolti', testoOnd('  non   previste ') === 'non previste');
 check('vuoto -> non disponibile', testoOnd('   ') === NON_DISPONIBILE);
 check('null -> non disponibile', testoOnd(null) === NON_DISPONIBILE);
+
+console.log('== voto ==');
+check('virgola italiana', votoTesto(6.4) === '6,4 su 10', votoTesto(6.4));
+check('un decimale sempre', votoTesto(7) === '7,0 su 10');
+check('limitato a 0-10', votoTesto(12) === '10,0 su 10' && votoTesto(-1) === '0,0 su 10');
+check('assente -> non disponibile', votoTesto(null) === NON_DISPONIBILE && votoTesto(undefined) === NON_DISPONIBILE);
 
 console.log('== indirizzi esterni ==');
 check('https gia presente resta com\'e', urlEsterno('https://www.cometafondo.it/') === 'https://www.cometafondo.it/');

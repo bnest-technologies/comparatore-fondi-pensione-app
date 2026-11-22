@@ -44,6 +44,16 @@ check('i link esterni sono solo http o https, si aprono in nuova scheda e sono p
   }));
 check('nessun link javascript: o data:', pagine.every(({ html }) => !/href="(javascript|data):/i.test(html)));
 
+console.log('== voto a stelle ==');
+check('ogni scheda ha la sezione del voto con la cautela sul consiglio di acquisto',
+  pagine.every(({ html }) => html.includes('Il voto di Accademia Previdenza') && html.includes('non un consiglio di acquisto')));
+const votate = pagine.filter(({ s }) => s.voto.punteggio !== null);
+check('con il voto: punteggio in italiano e descrizione per chi usa lo screen reader',
+  votate.length > 400 && votate.every(({ s, html }) => html.includes(Math.max(0, Math.min(10, s.voto.punteggio!)).toFixed(1).replace('.', ',') + ' su 10') && /role="img" aria-label="Voto /.test(html)));
+const nonVotate = pagine.filter(({ s }) => s.voto.punteggio === null);
+check('senza il voto lo dice e ne spiega il motivo', nonVotate.length > 0 && nonVotate.every(({ html }) => html.includes('Voto non calcolabile:')));
+check('mai la classe A-E', pagine.every(({ html }) => !/Classe [A-E]|classe di rating/i.test(html)));
+
 console.log('== casi particolari ==');
 const chiusi = pagine.filter(({ s }) => s.chiusoNuoviAderenti);
 check('i chiusi lo dicono chiaramente, due volte (etichetta e avviso)',

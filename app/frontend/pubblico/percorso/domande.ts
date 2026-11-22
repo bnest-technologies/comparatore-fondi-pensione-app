@@ -2,10 +2,14 @@
  * Le tre domande del percorso guidato, in un file di configurazione: cambiare testi,
  * opzioni o valori dopo il meeting con il cliente non richiede di toccare il motore.
  *
- * Le domande sono una ipotesi di lavoro (docs/PIANO_COMPARATORE_PUBBLICO.md, sezione 2)
- * finche non si confrontano con le risposte del cliente.
+ * Fonte: meeting con il cliente del 2/11/2026. Destinatari in ordine di priorita: autonomi
+ * (anche forfettari), giovani al primo impiego, dipendenti con fondo di categoria. Il percorso
+ * e i testi cambiano da un gruppo all'altro (TESTI_GRUPPO).
  */
-export type Situazione = 'dipendente' | 'autonomo' | 'altro';
+export type Situazione = 'autonomo' | 'primo-impiego' | 'dipendente' | 'altro';
+
+/** Chi ha un contratto collettivo puo avere un fondo di categoria: gli si chiede il contratto. */
+export const SITUAZIONI_CON_CONTRATTO: readonly Situazione[] = ['dipendente', 'primo-impiego'];
 export type Orizzonte = 'breve' | 'medio' | 'lungo';
 export type Rischio = 'basso' | 'medio' | 'alto';
 
@@ -33,11 +37,12 @@ export const DOMANDE = {
     id: 'situazione',
     testo: 'Qual è la tua situazione lavorativa?',
     opzioni: [
+      { valore: 'autonomo', etichetta: 'Lavoro in proprio: autonomo, libero professionista o forfettario' },
+      { valore: 'primo-impiego', etichetta: 'Ho iniziato da poco a lavorare, è il mio primo impiego' },
       { valore: 'dipendente', etichetta: 'Lavoro come dipendente' },
-      { valore: 'autonomo', etichetta: 'Sono un lavoratore autonomo o libero professionista' },
-      { valore: 'altro', etichetta: 'Altro (non occupato, studente, altra situazione)' },
+      { valore: 'altro', etichetta: 'Altro (non occupato, altra situazione)' },
     ] satisfies Opzione<Situazione>[],
-    /** Domanda collegata, mostrata solo a chi risponde "dipendente" */
+    /** Domanda collegata, mostrata a chi ha un contratto collettivo (SITUAZIONI_CON_CONTRATTO) */
     contratto: {
       testo: 'A quale contratto o settore appartiene il tuo lavoro?',
       aiuto: 'Serve a segnalarti il fondo di categoria collegato al tuo contratto. Puoi saltare questa domanda.',
@@ -62,6 +67,32 @@ export const DOMANDE = {
     ] satisfies Opzione<Rischio>[],
   },
 } as const;
+
+/**
+ * Testi dei risultati per gruppo di destinatari. Sono una prima stesura da far rivedere al
+ * cliente: descrivono, non raccomandano.
+ */
+export const TESTI_GRUPPO: Record<Situazione, { titolo: string; introduzione: string }> = {
+  autonomo: {
+    titolo: 'Fondi pensione per chi lavora in proprio',
+    introduzione:
+      "Se lavori in proprio non c'è un datore di lavoro che versa per te e non c'è il TFR: contano quanto decidi di mettere da parte e quanto costa il fondo. Questi sono i fondi che corrispondono alle tue risposte.",
+  },
+  'primo-impiego': {
+    titolo: 'Fondi pensione per chi inizia a lavorare',
+    introduzione:
+      'Chi comincia presto ha molti anni di versamenti davanti: nel tempo i rendimenti si sommano a quanto versi. Questi sono i fondi che corrispondono alle tue risposte; se il tuo contratto prevede un fondo di categoria, lo trovi segnalato a parte.',
+  },
+  dipendente: {
+    titolo: 'Fondi pensione per i lavoratori dipendenti',
+    introduzione:
+      'Come dipendente puoi destinare il TFR a un fondo pensione e, se il tuo contratto lo prevede, ricevere anche un contributo dal datore di lavoro. Questi sono i fondi che corrispondono alle tue risposte.',
+  },
+  altro: {
+    titolo: 'I fondi che corrispondono alle tue risposte',
+    introduzione: 'Ecco i fondi che corrispondono alle tue risposte, dal più al meno adatto.',
+  },
+};
 
 /** Vero quando le tre domande hanno una risposta (il contratto e facoltativo). */
 export const eCompleto = (r: Risposte): boolean => Boolean(r.situazione && r.orizzonte && r.rischio);

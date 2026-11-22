@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from '../router';
 import { useTitolo } from '../componenti/Struttura';
 import { Etichetta } from '../componenti/Etichetta';
+import { Voto } from '../componenti/Voto';
 import { schedaPerSlug, type SchedaPubblica } from '../dati/schedaPubblica';
 import { percentuale, testoOnd, urlEsterno } from '../dati/formati';
 import { NonTrovata } from './Segnaposto';
@@ -93,6 +94,21 @@ export const ContenutoScheda: React.FC<{ scheda: SchedaPubblica }> = ({ scheda }
           </p>
         </div>
       )}
+
+      <Sezione id="voto" titolo="Il voto di Accademia Previdenza">
+        <div className="mt-4">
+          <Voto voto={scheda.voto} />
+        </div>
+        {scheda.voto.punteggio === null && (
+          <p className="mt-3 text-inchiostro/90">Voto non calcolabile: {(scheda.voto.motivoAssenza ?? 'dati insufficienti').toLowerCase()}.</p>
+        )}
+        <p className="mt-3 text-inchiostro/90">
+          Mette insieme i rendimenti del comparto negli ultimi anni e i suoi costi: il voto sale quando i rendimenti superano i costi.
+        </p>
+        <p className="mt-2 text-sm text-inchiostro/80">
+          È una valutazione proprietaria di Accademia Previdenza, non un consiglio di acquisto né una raccomandazione di investimento.
+        </p>
+      </Sezione>
 
       <Sezione id="costi" titolo="Quanto costa">
         <p className="mt-2 text-inchiostro/90">

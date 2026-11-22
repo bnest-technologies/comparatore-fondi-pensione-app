@@ -5,7 +5,7 @@ import { FUND_LOGIC_CONFIG } from '../../config/fundLogicConfig';
 import { SCHEDE, eProponibile, schedaPerSlug, type SchedaPubblica } from '../dati/schedaPubblica';
 import { CONTRATTI, contrattoPerId, type ContrattoRiferimento } from '../dati/fondiDiCategoria';
 import { percentuale } from '../dati/formati';
-import { DESCRIZIONE_ORIZZONTE, ORIZZONTE_ANNI, eCompleto, type Orizzonte, type Rischio, type Risposte } from './domande';
+import { DESCRIZIONE_ORIZZONTE, ORIZZONTE_ANNI, SITUAZIONI_CON_CONTRATTO, eCompleto, type Orizzonte, type Rischio, type Risposte } from './domande';
 
 /**
  * Motore del percorso: dalle tre risposte ai fondi che le corrispondono.
@@ -128,7 +128,7 @@ export function consiglia(risposte: Risposte, opzioni: { massimo?: number } = {}
 }
 
 function fondoDiCategoriaPer(risposte: Risposte, rischio: RiskPreference, anni: number): FondoDiCategoria | null {
-  if (risposte.situazione !== 'dipendente' || !risposte.contratto) return null;
+  if (!risposte.situazione || !SITUAZIONI_CON_CONTRATTO.includes(risposte.situazione) || !risposte.contratto) return null;
   const contratto = contrattoPerId(risposte.contratto);
   if (!contratto) return null;
 

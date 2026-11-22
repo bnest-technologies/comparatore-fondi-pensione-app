@@ -57,6 +57,22 @@ check('rendimenti tra -60 e +60 punti percentuali', rend.every((v) => v >= -60 &
 check('tutti i costi sono in ordine sensato: a 35 anni non superano a 2 anni piu del dovuto',
   SCHEDE.every((s) => s.isc.a2 === null || s.isc.a35 === null || s.isc.a35 <= s.isc.a2 + 0.001));
 
+console.log('== voto a stelle (non la classe A-E) ==');
+const conVoto = SCHEDE.filter((s) => s.voto.punteggio !== null);
+const senzaVoto = SCHEDE.filter((s) => s.voto.punteggio === null);
+check('la maggior parte dei comparti ha un voto', conVoto.length > 400, String(conVoto.length));
+// il punteggio e un rendimento meno i costi: puo essere negativo. Come nel comparatore dei consulenti,
+// si mostra limitato a 0-10 (votoTesto) e le stelle partono dal valore limitato.
+check('punteggio numerico valido', conVoto.every((s) => Number.isFinite(s.voto.punteggio)));
+check('stelle a mezzi punti tra 0 e 5', conVoto.every((s) => s.voto.stelle !== null && s.voto.stelle >= 0 && s.voto.stelle <= 5 && (s.voto.stelle * 2) % 1 === 0));
+const limita = (v: number) => Math.max(0, Math.min(10, v));
+check('ogni punto di punteggio (limitato a 0-10) vale mezza stella', conVoto.every((s) => s.voto.stelle === Math.round(limita(s.voto.punteggio!)) / 2));
+check('chi non ha il voto ha anche il motivo', senzaVoto.length > 0 && senzaVoto.every((s) => s.voto.stelle === null && Boolean(s.voto.motivoAssenza)));
+check('chi ha il voto non ha motivo di assenza', conVoto.every((s) => s.voto.motivoAssenza === null));
+check('la scheda pubblica non espone la classe A-E', SCHEDE.every((s) => !('ratingClasse' in s)));
+const dataset = new Map(pensionFundsData.map((f) => [f.id, f]));
+check('il punteggio e quello del comparatore dei consulenti', SCHEDE.every((s) => (s.voto.punteggio ?? null) === (dataset.get(s.slug)!.rating.ratingScore ?? null)));
+
 console.log('== nessun valore grezzo mostrato al pubblico ==');
 const brutti = /null|undefined|NaN/;
 const campiMostrati = SCHEDE.flatMap((s) => [

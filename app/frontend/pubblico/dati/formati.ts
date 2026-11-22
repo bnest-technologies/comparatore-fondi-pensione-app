@@ -21,6 +21,12 @@ export function euro(valore: number | null | undefined): string {
   return euroIt.format(valore);
 }
 
+/** 6.4 -> "6,4 su 10"; assente -> "Non disponibile". */
+export function votoTesto(punteggio: number | null | undefined): string {
+  if (punteggio === null || punteggio === undefined || !Number.isFinite(punteggio)) return NON_DISPONIBILE;
+  return `${Math.max(0, Math.min(10, punteggio)).toFixed(1).replace('.', ',')} su 10`;
+}
+
 /**
  * Indirizzo esterno sicuro da usare in un link. I dati COVIP a volte omettono "https://";
  * si accettano solo http e https (niente "javascript:" o simili). Non valido -> null.
