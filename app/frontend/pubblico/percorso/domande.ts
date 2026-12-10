@@ -94,5 +94,12 @@ export const TESTI_GRUPPO: Record<Situazione, { titolo: string; introduzione: st
   },
 };
 
+/** Etichette brevi per il riepilogo delle risposte nei risultati (su telefono lo spazio e poco). */
+export const ETICHETTE_BREVI = {
+  situazione: { autonomo: 'Lavoro in proprio', 'primo-impiego': 'Primo impiego', dipendente: 'Dipendente', altro: 'Altra situazione' },
+  orizzonte: { breve: 'Pensione tra meno di 10 anni', medio: 'Pensione tra 10-20 anni', lungo: 'Pensione tra più di 20 anni' },
+  rischio: { basso: 'Prudente', medio: 'Equilibrato', alto: 'Dinamico' },
+} as const satisfies { situazione: Record<Situazione, string>; orizzonte: Record<Orizzonte, string>; rischio: Record<Rischio, string> };
+
 /** Vero quando le tre domande hanno una risposta (il contratto e facoltativo). */
 export const eCompleto = (r: Risposte): boolean => Boolean(r.situazione && r.orizzonte && r.rischio);

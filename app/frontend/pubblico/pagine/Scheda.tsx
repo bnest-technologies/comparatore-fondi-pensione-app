@@ -34,7 +34,8 @@ const TabellaValori: React.FC<{ didascalia: string; righe: ReadonlyArray<readonl
   righe,
   intestazioni,
 }) => (
-  <div className="mt-4 overflow-x-auto rounded-xl border border-accento-chiaro">
+  // su schermi molto stretti la tabella scorre: deve essere raggiungibile anche da tastiera
+  <div tabIndex={0} role="region" aria-label={didascalia} className="mt-4 overflow-x-auto rounded-xl border border-accento-chiaro">
     <table className="w-full min-w-[18rem] text-left">
       <caption className="sr-only">{didascalia}</caption>
       <thead className="bg-sfondo text-sm text-inchiostro">

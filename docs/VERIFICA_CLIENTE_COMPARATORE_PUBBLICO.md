@@ -2,12 +2,13 @@
 
 Indirizzo: https://accademia-previdenza-pubblico-test.web.app
 
-È una versione di prova: non è indicizzata dai motori di ricerca e le richieste di contatto non vengono inviate a nessuno.
+È un'**anteprima di lavoro**: non è indicizzata dai motori di ricerca e le richieste di contatto non vengono inviate a nessuno.
+La consegna formale della versione di prova, da cui partono i 10 giorni lavorativi di verifica, avviene quando abbiamo il materiale qui sotto.
 Funziona da telefono e da computer. Conviene guardarla prima da telefono.
 
 ## Tre percorsi da provare
 
-1. **Un autonomo.** Home, "Inizia", scegli "Lavoro in proprio", "Più di 20 anni", "Accetto anche oscillazioni forti". Guarda i risultati,
+1. **Un autonomo.** Home, "Trova il tuo fondo", scegli "Lavoro in proprio", "Più di 20 anni", "Accetto anche oscillazioni forti". Guarda i risultati,
    cambia i valori della stima (versamento al mese, reddito) e apri la scheda del primo fondo.
 2. **Un dipendente con fondo di categoria.** Scegli "Lavoro come dipendente" e il tuo contratto. Compare il fondo di categoria; prova a spuntare
    "Destino al fondo anche il TFR" e guarda come cambia la stima.
@@ -41,4 +42,5 @@ promozione e posizionamento sui motori di ricerca, assistenza diretta agli utent
 ## Tempi
 
 Dopo la consegna avete **10 giorni lavorativi** per segnalare per iscritto quanto non corrisponde al contratto. Le correzioni si fanno in un unico giro.
-Il rilascio resta fissato al **15 gennaio 2027**, a patto di ricevere il materiale mancante entro il **9 dicembre**.
+Il rilascio resta fissato al **15 gennaio 2027** se riceviamo il materiale mancante entro **venerdì 18 dicembre**: in quel caso consegniamo la
+versione di prova entro il 23 dicembre. Se arriva dopo, il contratto sposta le date di pari durata.

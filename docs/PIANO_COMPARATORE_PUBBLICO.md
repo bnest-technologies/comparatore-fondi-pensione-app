@@ -166,7 +166,7 @@ Si lavora all'indietro dal 15 gennaio 2027, con le festività italiane (8/12, 25
 | Rilascio in produzione | venerdì 15 gennaio 2027 |
 | Fine dei 10 giorni di verifica del cliente | lunedì 11 gennaio |
 | **Consegna della versione di prova, al più tardi** | **mercoledì 23 dicembre** |
-| **Materiale completo dal cliente, al più tardi** | **mercoledì 9 dicembre** |
+| **Materiale completo dal cliente, al più tardi** | ~~mercoledì 9 dicembre~~ superata; ora **venerdì 18 dicembre**: la prova è quasi pronta e integrare il materiale richiede 2-3 giorni |
 | Giorni lavorativi di sviluppo da lunedì 23/11 | 19 fino al 18/12 |
 
 Se il materiale arriva dopo il 9 dicembre il contratto sposta il rilascio di pari
@@ -241,3 +241,15 @@ mai in `env_*.json`. Per il sito pubblico servono anche: la sua origine in `APP_
   il backend. La politica di sicurezza dei contenuti (CSP) lo impone.
 * Per la produzione: un secondo sito Firebase, `APP_CORS_ORIGINS` col dominio del cliente, `VITE_API_BASE` di produzione, CSP con l'indirizzo del backend
   di produzione, destinatari e posta reali al posto della modalità prova.
+
+## Aggiornamento del 10/12/2026: interfaccia e calendario
+
+* Intestazione fissa e compatta (da 169 a 61 px su telefono) con il pulsante "Parla con un consulente" sempre visibile, che porta con sé
+  provenienza e risposte; menu a scomparsa su telefono, accessibile da tastiera.
+* Home più orientata alla conversione, solo con affermazioni vere: gratuito, senza registrazione, 489 comparti, fonte COVIP, stima in euro di oggi.
+* Risultati su telefono: riepilogo in una riga, stima in un pannello chiuso, il primo fondo compare nella prima schermata. Filtri di elenco e
+  classifica dietro un pulsante su telefono.
+* Verifiche automatiche dell'interfaccia in `scripts/pubblico/verifica_interfaccia.py` (axe a 320, 375, 390 e 1366 px con WCAG 2.2 AA, menu da
+  tastiera, percorsi tipo, modulo con backend finto): 31 controlli superati.
+* Il messaggio a Paolo presenta il sito come **anteprima di lavoro**, non come consegna formale della prova: i 10 giorni lavorativi di verifica
+  (art. 5) partono dalla consegna formale, quando privacy e testi legali saranno quelli definitivi.

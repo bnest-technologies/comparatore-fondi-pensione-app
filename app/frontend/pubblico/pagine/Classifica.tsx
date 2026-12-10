@@ -26,6 +26,7 @@ export const Classifica: React.FC = () => {
   const [metrica, setMetrica] = useState<Metrica>('voto');
   const [tipo, setTipo] = useState<FundType | 'tutti'>('tutti');
   const [categoria, setCategoria] = useState<FundCategory | 'tutte'>('tutte');
+  const [filtriAperti, setFiltriAperti] = useState(false);
 
   const classifica = useMemo(() => {
     const ordinati = filtra(SCHEDE, { ...FILTRI_INIZIALI, ordine: metrica, tipo, categoria });
@@ -48,13 +49,23 @@ export const Classifica: React.FC = () => {
       </p>
 
       <form role="search" aria-label="Scegli la classifica" onSubmit={(e) => e.preventDefault()}
-        className="mt-8 grid gap-4 rounded-2xl border border-accento-chiaro bg-sfondo p-4 sm:grid-cols-3">
+        className="mt-6 grid gap-4 rounded-2xl border border-accento-chiaro bg-sfondo p-4 sm:grid-cols-3">
         <label>
           <span className="text-sm font-semibold">Ordina per</span>
           <select value={metrica} onChange={(e) => setMetrica(e.target.value as Metrica)} className={CAMPO}>
             {(Object.keys(METRICHE) as Metrica[]).map((k) => <option key={k} value={k}>{METRICHE[k].etichetta}</option>)}
           </select>
         </label>
+        <button
+          type="button"
+          onClick={() => setFiltriAperti((a) => !a)}
+          aria-expanded={filtriAperti}
+          aria-controls="filtri-classifica"
+          className="inline-flex min-h-11 items-center justify-center rounded-lg border border-marchio bg-white px-4 font-semibold text-marchio sm:hidden"
+        >
+          {filtriAperti ? 'Nascondi i filtri' : 'Filtra per tipo e categoria'}
+        </button>
+        <div id="filtri-classifica" className={`${filtriAperti ? 'grid' : 'hidden'} gap-4 sm:col-span-2 sm:grid sm:grid-cols-2`}>
         <label>
           <span className="text-sm font-semibold">Tipo di fondo</span>
           <select value={tipo} onChange={(e) => setTipo(e.target.value as FundType | 'tutti')} className={CAMPO}>
@@ -69,6 +80,7 @@ export const Classifica: React.FC = () => {
             {(Object.keys(CATEGORY_MAP) as FundCategory[]).map((c) => <option key={c} value={c}>{CATEGORY_MAP[c]}</option>)}
           </select>
         </label>
+        </div>
       </form>
 
       <p className="mt-6 font-semibold" role="status" aria-live="polite">

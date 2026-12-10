@@ -19,6 +19,7 @@ export const Elenco: React.FC = () => {
   const { ricerca } = useNavigazione();
   const [filtri, setFiltri] = useState<Filtri>(() => ({ ...FILTRI_INIZIALI, testo: new URLSearchParams(ricerca).get('q') ?? '' }));
   const [visibili, setVisibili] = useState(PER_PAGINA);
+  const [filtriAperti, setFiltriAperti] = useState(false);
 
   const risultati = useMemo(() => filtra(SCHEDE, filtri), [filtri]);
   const cambia = (parziale: Partial<Filtri>) => {
@@ -37,7 +38,7 @@ export const Elenco: React.FC = () => {
         role="search"
         aria-label="Cerca e filtra i fondi"
         onSubmit={(e) => e.preventDefault()}
-        className="mt-8 grid gap-4 rounded-2xl border border-accento-chiaro bg-sfondo p-4 sm:grid-cols-2 lg:grid-cols-4"
+        className="mt-6 grid gap-4 rounded-2xl border border-accento-chiaro bg-sfondo p-4 sm:grid-cols-2 lg:grid-cols-4"
       >
         <label className="sm:col-span-2 lg:col-span-4">
           <span className="text-sm font-semibold">Cerca per nome del fondo, del comparto o della società</span>
@@ -50,6 +51,16 @@ export const Elenco: React.FC = () => {
             autoComplete="off"
           />
         </label>
+        <button
+          type="button"
+          onClick={() => setFiltriAperti((a) => !a)}
+          aria-expanded={filtriAperti}
+          aria-controls="filtri-elenco"
+          className="inline-flex min-h-11 items-center justify-center rounded-lg border border-marchio bg-white px-4 font-semibold text-marchio sm:col-span-2 md:hidden"
+        >
+          {filtriAperti ? 'Nascondi filtri e ordinamento' : 'Filtri e ordinamento'}
+        </button>
+        <div id="filtri-elenco" className={`${filtriAperti ? 'grid' : 'hidden'} gap-4 sm:col-span-2 sm:grid-cols-2 md:grid lg:col-span-4 lg:grid-cols-4`}>
         <label>
           <span className="text-sm font-semibold">Tipo di fondo</span>
           <select value={filtri.tipo} onChange={(e) => cambia({ tipo: e.target.value as FundType | 'tutti' })} className={CAMPO}>
@@ -86,6 +97,7 @@ export const Elenco: React.FC = () => {
           />
           <span className="text-sm font-semibold">Mostra anche i comparti chiusi ai nuovi iscritti</span>
         </label>
+        </div>
       </form>
 
       <p className="mt-6 text-base font-semibold" role="status" aria-live="polite">

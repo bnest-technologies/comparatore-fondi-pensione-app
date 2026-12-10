@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { Link, useNavigazione } from '../router';
 import { useTitolo } from '../componenti/Struttura';
 import { Etichetta } from '../componenti/Etichetta';
 import { Voto } from '../componenti/Voto';
 import type { SchedaPubblica } from '../dati/schedaPubblica';
 import { euro, percentuale } from '../dati/formati';
-import { DESCRIZIONE_ORIZZONTE, DOMANDE, SITUAZIONI_CON_CONTRATTO, TESTI_GRUPPO, eCompleto } from '../percorso/domande';
+import { DESCRIZIONE_ORIZZONTE, ETICHETTE_BREVI, SITUAZIONI_CON_CONTRATTO, TESTI_GRUPPO, eCompleto } from '../percorso/domande';
 import { consiglia, iscPerOrizzonte, type Consiglio } from '../percorso/motore';
 import { IPOTESI_STIMA, stimaPerScheda } from '../percorso/stima';
 import { ricercaDaRisposte, risposteDaRicerca, stimaDaRicerca, type ParametriStimaUrl } from '../percorso/indirizzo';
@@ -85,6 +86,8 @@ export const Risultati: React.FC = () => {
   const { ricerca, vai } = useNavigazione();
   const risposte = useMemo(() => risposteDaRicerca(ricerca), [ricerca]);
   const [stima, setStima] = useState<ParametriStimaUrl>(() => stimaDaRicerca(ricerca));
+  // il pannello della stima e aperto da computer e chiuso da telefono, dove spingerebbe in basso i risultati
+  const [stimaAperta, setStimaAperta] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.('(min-width: 768px)').matches);
   const completo = eCompleto(risposte);
   useTitolo(completo ? TESTI_GRUPPO[risposte.situazione!].titolo : 'I tuoi risultati');
 
@@ -120,7 +123,6 @@ export const Risultati: React.FC = () => {
         motivi: [`Il comparto del fondo che corrisponde meglio alle tue risposte, per un orizzonte ${DESCRIZIONE_ORIZZONTE[risposte.orizzonte!]}.`],
       }
     : null;
-  const etichetta = (lista: readonly { valore: string; etichetta: string }[], v?: string) => lista.find((o) => o.valore === v)?.etichetta ?? '';
   const aggiorna = (p: Partial<ParametriStimaUrl>) => setStima((s) => ({ ...s, ...p }));
   const numero = (v: string) => (v === '' ? 0 : Number(v.replace(',', '.')));
 
@@ -129,15 +131,13 @@ export const Risultati: React.FC = () => {
       <h1 className="text-balance text-3xl font-extrabold leading-tight text-marchio-scuro sm:text-4xl">{testi.titolo}</h1>
       <p className="mt-4 max-w-3xl text-lg leading-relaxed text-inchiostro">{testi.introduzione}</p>
 
-      <section aria-labelledby="riepilogo" className="mt-6 rounded-2xl border border-accento-chiaro bg-sfondo p-4">
-        <h2 id="riepilogo" className="font-bold text-marchio-scuro">Le tue risposte</h2>
-        <ul className="mt-2 flex flex-wrap gap-2">
-          <li><Etichetta>{etichetta(DOMANDE.situazione.opzioni, risposte.situazione)}</Etichetta></li>
-          <li><Etichetta>Pensione tra: {etichetta(DOMANDE.orizzonte.opzioni, risposte.orizzonte).toLowerCase()}</Etichetta></li>
-          <li><Etichetta>{etichetta(DOMANDE.rischio.opzioni, risposte.rischio)}</Etichetta></li>
-        </ul>
-        <Link a={`/percorso${ricercaDaRisposte(risposte)}`} className="mt-3 inline-flex min-h-11 items-center font-semibold text-marchio underline underline-offset-4">
-          Modifica le risposte
+      <section aria-labelledby="riepilogo" className="mt-5 flex flex-wrap items-center gap-2">
+        <h2 id="riepilogo" className="sr-only">Le tue risposte</h2>
+        {[ETICHETTE_BREVI.situazione[risposte.situazione!], ETICHETTE_BREVI.orizzonte[risposte.orizzonte!], ETICHETTE_BREVI.rischio[risposte.rischio!]].map((t) => (
+          <span key={t} className="rounded-full border border-accento-chiaro bg-sfondo px-3 py-1 text-sm font-semibold text-marchio-scuro">{t}</span>
+        ))}
+        <Link a={`/percorso${ricercaDaRisposte(risposte)}`} className="inline-flex min-h-11 items-center px-1 text-sm font-semibold text-marchio underline underline-offset-4">
+          Modifica
         </Link>
       </section>
 
@@ -163,9 +163,19 @@ export const Risultati: React.FC = () => {
         </section>
       )}
 
-      <section aria-labelledby="stima" className="mt-10 rounded-2xl border border-accento-chiaro p-5 sm:p-6">
-        <h2 id="stima" className="text-2xl font-bold text-marchio-scuro">Quanto potresti accumulare</h2>
-        <p className="mt-2 text-inchiostro/90">Cambia questi valori di esempio: le stime nei risultati si aggiornano da sole.</p>
+      <details
+        open={stimaAperta}
+        onToggle={(e) => setStimaAperta((e.currentTarget as HTMLDetailsElement).open)}
+        className="group mt-8 rounded-2xl border border-accento-chiaro p-5 sm:p-6"
+      >
+        <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-x-3">
+          <h2 id="stima" className="flex-1 text-xl font-bold text-marchio-scuro sm:text-2xl">Quanto potresti accumulare</h2>
+          <ChevronDown aria-hidden="true" className="h-6 w-6 text-marchio transition-transform group-open:rotate-180" />
+          <span className="mt-1 block w-full text-sm text-inchiostro/80">
+            Stima con {stima.contributoMensile} € al mese e reddito di {stima.ral.toLocaleString('it-IT')} €{conContratto && stima.versaTfr ? ', TFR compreso' : ''}.{' '}
+            <span className="font-semibold text-marchio underline underline-offset-4">{stimaAperta ? 'Chiudi' : 'Cambia i valori'}</span>
+          </span>
+        </summary>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <label>
             <span className="text-sm font-semibold">Quanto versi al mese (euro)</span>
@@ -197,9 +207,9 @@ export const Risultati: React.FC = () => {
             {IPOTESI_STIMA.map((i) => <li key={i}>{i}</li>)}
           </ul>
         </details>
-      </section>
+      </details>
 
-      <section aria-labelledby="elenco" className="mt-10">
+      <section aria-labelledby="elenco" className="mt-8">
         <h2 id="elenco" className="text-2xl font-bold text-marchio-scuro">I fondi che corrispondono alle tue risposte</h2>
         {esito.consigliati.length === 0 ? (
           <p className="mt-3 text-lg">Con queste risposte non abbiamo trovato comparti. Prova a cambiarle.</p>
