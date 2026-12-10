@@ -57,7 +57,7 @@ export const Percorso: React.FC = () => {
   const indietro = () => setPasso(Math.max(0, passo - 1));
 
   return (
-    <div className="motivo-punti min-h-full bg-sfondo">
+    <div className="min-h-full bg-gradient-to-b from-sfondo to-white">
     <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
       <p className="text-sm font-semibold text-marchio" aria-live="polite">
         Domanda {passo + 1} di {PASSI.length}

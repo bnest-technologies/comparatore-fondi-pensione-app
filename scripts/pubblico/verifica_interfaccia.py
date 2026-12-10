@@ -82,6 +82,22 @@ def main():
                 controlla(f"{nome}px: intestazione compatta (al massimo 72 px)", not alte, alte)
             ctx.close()
 
+        print("== sezione iniziale a tutto schermo (telefono) ==")
+        for w, h in ((320, 568), (375, 667), (390, 844), (430, 932)):
+            ctx, pg = nuova_pagina(w, h, True)
+            pg.goto(B + "/", wait_until="networkidle"); pg.wait_for_timeout(300)
+            cima = pg.evaluate("document.getElementById('perche-usarlo').getBoundingClientRect().top")
+            controlla(f"{w}x{h}: la striscia '489 comparti' non si vede senza scorrere", cima >= h, f"{cima:.0f} < {h}")
+            controlla(f"{w}x{h}: i pulsanti principali sono nella prima schermata",
+                      pg.locator("main").get_by_role("link", name="Guarda la classifica").bounding_box()["y"] + 56 <= h)
+            freccia = pg.get_by_role("link", name="Scopri di più").bounding_box()
+            controlla(f"{w}x{h}: l'invito 'Scopri di più' e interamente visibile", freccia["y"] + freccia["height"] <= h, f"{freccia['y'] + freccia['height']:.0f}")
+            if w == 390:
+                pg.get_by_role("link", name="Scopri di più").click(); pg.wait_for_timeout(900)
+                dopo = pg.evaluate("document.getElementById('perche-usarlo').getBoundingClientRect().top")
+                controlla("'Scopri di più' porta alla sezione successiva, sotto l'intestazione", 50 <= dopo <= 120, f"{dopo:.0f}")
+            ctx.close()
+
         print("== intestazione e menu modale (telefono) ==")
         ctx, pg = nuova_pagina(390, 844, True)
         pg.goto(B + "/classifica", wait_until="networkidle")
@@ -91,6 +107,8 @@ def main():
         controlla("menu a sinistra, logo al centro, pulsante a destra", menu["x"] < logo["x"] < cta["x"], (menu["x"], logo["x"], cta["x"]))
         centro = logo["x"] + logo["width"] / 2
         controlla("il logo e centrato (scarto sotto i 30 px)", abs(centro - 195) < 30, f"{centro:.0f}")
+        controlla("pulsante del consulente e menu sono quadrati e uguali", round(cta["width"]) == round(cta["height"]) == round(menu["width"]) == round(menu["height"]),
+                  (cta["width"], cta["height"], menu["width"], menu["height"]))
         bottone = pg.get_by_role("button", name="Apri il menu")
         bottone.focus()
         pg.keyboard.press("Enter")

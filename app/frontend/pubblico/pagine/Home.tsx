@@ -1,9 +1,16 @@
 import React, { Suspense, lazy } from 'react';
-import { BarChart3, BadgeCheck, Calculator, Database } from 'lucide-react';
+import { BarChart3, BadgeCheck, Calculator, ChevronDown, Database } from 'lucide-react';
 import { Link } from '../router';
 import { useTitolo } from '../componenti/Struttura';
+import { VERSIONE_PROVA } from '../ambiente';
 
 const MiglioriFondi = lazy(() => import('../componenti/MiglioriFondi'));
+
+/**
+ * Su telefono la sezione iniziale e alta quanto lo schermo meno l'intestazione (4rem): la sezione dopo non si
+ * intravede prima di scorrere. Nella versione di prova c'e anche l'avviso in alto (1.75rem).
+ */
+const ALTEZZA_INIZIALE = VERSIONE_PROVA ? 'max-lg:min-h-[calc(100svh-5.75rem)]' : 'max-lg:min-h-[calc(100svh-4rem)]';
 
 /** Solo affermazioni vere e verificabili: niente numeri di utenti, urgenze o "il migliore". */
 const PUNTI_FORZA = [
@@ -53,31 +60,31 @@ export const Home: React.FC = () => {
   useTitolo();
   return (
     <>
-      <section className="relative overflow-hidden bg-sfondo motivo-punti">
+      <section className={`relative flex flex-col overflow-hidden bg-gradient-to-b from-sfondo via-sfondo to-white ${ALTEZZA_INIZIALE}`}>
         <div aria-hidden="true" className="alone-accento pointer-events-none absolute -right-32 -top-40 h-[34rem] w-[34rem]" />
         <div aria-hidden="true" className="alone-accento pointer-events-none absolute -bottom-40 -left-32 h-80 w-80 opacity-60" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-12 pt-10 sm:px-6 sm:pb-20 sm:pt-16 lg:grid-cols-[1.25fr_1fr]">
+        <div className="relative mx-auto grid w-full max-w-6xl flex-1 content-center items-center gap-10 px-4 py-10 max-[380px]:py-3 sm:px-6 sm:pb-20 sm:pt-16 lg:grid-cols-[1.25fr_1fr]">
           <div>
-          <p className="inline-flex rounded-full border border-accento/50 bg-white px-3 py-1 text-sm font-semibold text-marchio-scuro">
+          <p className="inline-flex rounded-full border border-accento/50 bg-white px-3 py-1 text-sm font-semibold text-marchio-scuro max-[380px]:py-0.5 max-[380px]:text-xs">
             Gratuito · senza registrazione
           </p>
-          <h1 className="mt-4 max-w-3xl text-balance text-4xl font-extrabold leading-tight tracking-tight text-marchio-scuro sm:text-5xl lg:text-6xl">
+          <h1 className="mt-4 max-w-3xl text-balance text-4xl font-extrabold max-[380px]:mt-3 max-[380px]:text-[2rem] leading-tight tracking-tight text-marchio-scuro sm:text-5xl lg:text-6xl">
             Trova il fondo pensione adatto a te.
           </h1>
-          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-inchiostro sm:text-xl">
+          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-inchiostro max-[380px]:mt-3 max-[380px]:text-base sm:text-xl">
             Rispondi a tre domande: ti mostriamo i fondi che corrispondono, con costi e rendimenti in chiaro, e una stima di quanto potresti
             mettere da parte.
           </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+          <div className="mt-8 flex flex-col gap-3 max-[380px]:mt-5 sm:flex-row sm:items-center sm:gap-4">
             <Link
               a="/percorso"
-              className="inline-flex min-h-14 items-center justify-center rounded-xl bg-marchio px-8 text-lg font-semibold text-white shadow-md transition-colors hover:bg-marchio-scuro"
+              className="inline-flex min-h-14 items-center justify-center rounded-xl max-[380px]:min-h-12 bg-marchio px-8 text-lg font-semibold text-white shadow-md transition-colors hover:bg-marchio-scuro"
             >
               Trova il tuo fondo
             </Link>
             <Link
               a="/classifica"
-              className="inline-flex min-h-14 items-center justify-center rounded-xl border-2 border-marchio bg-white px-8 text-lg font-semibold text-marchio transition-colors hover:bg-accento-chiaro"
+              className="inline-flex min-h-14 items-center justify-center rounded-xl max-[380px]:min-h-12 border-2 border-marchio bg-white px-8 text-lg font-semibold text-marchio transition-colors hover:bg-accento-chiaro"
             >
               Guarda la classifica
             </Link>
@@ -85,9 +92,16 @@ export const Home: React.FC = () => {
           </div>
           <Illustrazione />
         </div>
+        <a
+          href="#perche-usarlo"
+          className="relative mx-auto mb-4 inline-flex min-h-11 max-[380px]:mb-1 flex-col items-center justify-center px-4 text-sm font-semibold text-marchio lg:hidden"
+        >
+          Scopri di più
+          <ChevronDown aria-hidden="true" className="h-6 w-6 motion-safe:animate-bounce" />
+        </a>
       </section>
 
-      <section aria-label="Perché usarlo" className="motivo-onde border-y border-accento-chiaro bg-white">
+      <section id="perche-usarlo" aria-label="Perché usarlo" className="scroll-mt-16 border-y border-accento-chiaro bg-gradient-to-r from-white via-sfondo to-white">
         <ul className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
           {PUNTI_FORZA.map(({ icona: Icona, titolo, testo }) => (
             <li key={titolo} className="flex gap-3">
@@ -123,14 +137,14 @@ export const Home: React.FC = () => {
         </Link>
       </section>
 
-      <div className="motivo-onde border-y border-accento-chiaro bg-sfondo/70 pt-12 pb-6">
+      <div className="border-y border-accento-chiaro bg-gradient-to-b from-sfondo to-white pt-12 pb-6">
         <Suspense fallback={<div className="h-72" aria-hidden="true" />}>
           <MiglioriFondi />
         </Suspense>
       </div>
 
       <section aria-labelledby="parla-con-noi" className="mx-auto mt-12 max-w-6xl px-4 sm:px-6">
-        <div className="motivo-diagonali relative overflow-hidden rounded-3xl bg-marchio px-6 py-10 text-white sm:px-10">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-marchio-vivo via-marchio to-marchio-scuro px-6 py-10 text-white sm:px-10">
           <div aria-hidden="true" className="alone-chiaro pointer-events-none absolute -right-20 -top-24 h-80 w-80" />
           <h2 id="parla-con-noi" className="text-balance text-2xl font-bold sm:text-3xl">
             Vuoi guardare la tua situazione con un esperto?

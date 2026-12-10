@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, MessageCircle, X } from 'lucide-react';
 import { VERSIONE_PROVA } from '../ambiente';
 import { Link, useNavigazione } from '../router';
 import { collegamentoContatto } from '../contatto/collegamento';
@@ -74,15 +74,17 @@ export const Intestazione: React.FC = () => {
         </div>
         {logo}
         <div className="flex justify-end">
-          {!suContatto && (
+          {!suContatto ? (
             <Link
               a={contatto}
               aria-label="Parla con un consulente"
-              className="inline-flex min-h-11 items-center rounded-xl bg-marchio px-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-marchio-scuro sm:px-5 sm:text-base"
+              title="Parla con un consulente"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-marchio text-white shadow-sm transition-colors hover:bg-marchio-scuro"
             >
-              <span className="sm:hidden">Consulente</span>
-              <span className="hidden sm:inline">Parla con un consulente</span>
+              <MessageCircle aria-hidden="true" className="h-6 w-6" />
             </Link>
+          ) : (
+            <span className="h-11 w-11" aria-hidden="true" />
           )}
         </div>
       </div>
@@ -131,7 +133,7 @@ export const Intestazione: React.FC = () => {
         }}
         className="menu-modale m-0 h-full max-h-none w-[min(22rem,88vw)] max-w-none border-0 bg-white p-0 text-inchiostro shadow-2xl backdrop:bg-marchio-scuro/40 backdrop:backdrop-blur-sm"
       >
-        <div className="motivo-punti flex h-full flex-col">
+        <div className="flex h-full flex-col bg-gradient-to-b from-white via-white to-sfondo">
           <div className="flex items-center justify-between border-b border-accento-chiaro px-4 py-3">
             <img src="/brand/logo-accprev.webp" alt="Accademia Previdenza" className="h-9 w-auto" />
             <button
@@ -180,7 +182,7 @@ export const Intestazione: React.FC = () => {
 };
 
 export const PiePagina: React.FC = () => (
-  <footer className="motivo-punti mt-16 border-t border-accento-chiaro bg-sfondo">
+  <footer className="mt-16 border-t border-accento-chiaro bg-gradient-to-b from-sfondo to-accento-chiaro/40">
     <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-inchiostro/80 sm:px-6 md:flex-row md:items-center md:justify-between">
       <p>
         Fonte dei dati:{' '}

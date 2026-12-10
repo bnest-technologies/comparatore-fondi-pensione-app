@@ -101,7 +101,7 @@ export const Contatto: React.FC = () => {
   }
 
   return (
-    <div className="motivo-punti min-h-full bg-sfondo">
+    <div className="min-h-full bg-gradient-to-b from-sfondo to-white">
     <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
       <h1 className="text-balance text-3xl font-extrabold leading-tight text-marchio-scuro sm:text-4xl">Parla con un consulente</h1>
       <p className="mt-4 text-lg text-inchiostro">
