@@ -53,8 +53,10 @@ export const Home: React.FC = () => {
   useTitolo();
   return (
     <>
-      <section className="bg-sfondo">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-12 pt-10 sm:px-6 sm:pb-20 sm:pt-16 lg:grid-cols-[1.25fr_1fr]">
+      <section className="relative overflow-hidden bg-sfondo motivo-punti">
+        <div aria-hidden="true" className="alone-accento pointer-events-none absolute -right-32 -top-40 h-[34rem] w-[34rem]" />
+        <div aria-hidden="true" className="alone-accento pointer-events-none absolute -bottom-40 -left-32 h-80 w-80 opacity-60" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-12 pt-10 sm:px-6 sm:pb-20 sm:pt-16 lg:grid-cols-[1.25fr_1fr]">
           <div>
           <p className="inline-flex rounded-full border border-accento/50 bg-white px-3 py-1 text-sm font-semibold text-marchio-scuro">
             Gratuito · senza registrazione
@@ -85,7 +87,7 @@ export const Home: React.FC = () => {
         </div>
       </section>
 
-      <section aria-label="Perché usarlo" className="border-y border-accento-chiaro bg-white">
+      <section aria-label="Perché usarlo" className="motivo-onde border-y border-accento-chiaro bg-white">
         <ul className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
           {PUNTI_FORZA.map(({ icona: Icona, titolo, testo }) => (
             <li key={titolo} className="flex gap-3">
@@ -121,12 +123,15 @@ export const Home: React.FC = () => {
         </Link>
       </section>
 
-      <Suspense fallback={<div className="h-72" aria-hidden="true" />}>
-        <MiglioriFondi />
-      </Suspense>
+      <div className="motivo-onde border-y border-accento-chiaro bg-sfondo/70 pt-12 pb-6">
+        <Suspense fallback={<div className="h-72" aria-hidden="true" />}>
+          <MiglioriFondi />
+        </Suspense>
+      </div>
 
       <section aria-labelledby="parla-con-noi" className="mx-auto mt-12 max-w-6xl px-4 sm:px-6">
-        <div className="rounded-3xl bg-marchio px-6 py-10 text-white sm:px-10">
+        <div className="motivo-diagonali relative overflow-hidden rounded-3xl bg-marchio px-6 py-10 text-white sm:px-10">
+          <div aria-hidden="true" className="alone-chiaro pointer-events-none absolute -right-20 -top-24 h-80 w-80" />
           <h2 id="parla-con-noi" className="text-balance text-2xl font-bold sm:text-3xl">
             Vuoi guardare la tua situazione con un esperto?
           </h2>

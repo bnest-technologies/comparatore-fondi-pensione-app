@@ -189,7 +189,7 @@ export const ContenutoScheda: React.FC<{ scheda: SchedaPubblica }> = ({ scheda }
         </Sezione>
       )}
 
-      <section aria-labelledby="confronto-su-misura" className="mt-12 rounded-2xl bg-marchio p-6 text-white sm:p-8">
+      <section aria-labelledby="confronto-su-misura" className="mt-12 motivo-diagonali rounded-2xl bg-marchio p-6 text-white sm:p-8">
         <h2 id="confronto-su-misura" className="text-xl font-bold">Vuoi un confronto su misura?</h2>
         <p className="mt-2 max-w-2xl text-white/90">Un consulente di Accademia Previdenza può guardare con te la tua situazione.</p>
         <Link

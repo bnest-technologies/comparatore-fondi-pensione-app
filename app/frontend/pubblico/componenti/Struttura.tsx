@@ -22,38 +22,75 @@ const VOCI_MENU = [
 const eAttiva = (percorso: string, a: string) => percorso === a || percorso.startsWith(`${a}/`);
 
 /**
- * Intestazione fissa in alto. Da computer: logo, menu e il pulsante "Parla con un consulente", che e
- * l'obiettivo del sito (portare contatti ai consulenti). Da telefono: logo, pulsante e menu a scomparsa,
- * in una sola riga. Il pulsante porta con se pagina di provenienza e risposte al percorso.
+ * Intestazione fissa in alto.
+ * Da computer: logo a sinistra, menu, pulsante "Parla con un consulente" a destra: e l'obiettivo del sito,
+ * portare contatti ai consulenti, e porta con se pagina di provenienza e risposte al percorso.
+ * Da telefono: menu a sinistra, logo al centro, pulsante a destra. Il menu si apre in una finestra modale
+ * (<dialog> nativo): isola la pagina sotto, Esc la chiude e il focus torna al pulsante del menu.
  */
 export const Intestazione: React.FC = () => {
   const { percorso, ricerca } = useNavigazione();
   const [aperto, setAperto] = useState(false);
-  const bottoneMenu = useRef<HTMLButtonElement>(null);
+  const finestra = useRef<HTMLDialogElement>(null);
   const suContatto = percorso === '/contatto';
+  const contatto = collegamentoContatto(percorso, ricerca);
 
-  // il menu si chiude quando si cambia pagina e con il tasto Esc
+  // cambiando pagina il menu si chiude
   useEffect(() => setAperto(false), [percorso]);
   useEffect(() => {
-    if (!aperto) return;
-    const tasto = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setAperto(false);
-        bottoneMenu.current?.focus();
-      }
+    const d = finestra.current;
+    if (!d) return;
+    if (aperto && !d.open) d.showModal();
+    if (!aperto && d.open) d.close();
+    // mentre il menu e aperto la pagina sotto non scorre
+    document.documentElement.style.overflow = aperto ? 'hidden' : '';
+    return () => {
+      document.documentElement.style.overflow = '';
     };
-    window.addEventListener('keydown', tasto);
-    return () => window.removeEventListener('keydown', tasto);
   }, [aperto]);
+
+  const logo = (
+    <Link a="/" className="flex shrink-0 items-center" aria-label="Accademia Previdenza, vai alla pagina iniziale">
+      <img src="/brand/logo-accprev.webp" alt="" className="h-9 w-auto sm:h-11" />
+    </Link>
+  );
 
   return (
     <header className="sticky top-0 z-40 border-b border-accento-chiaro bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 sm:px-6">
-        <Link a="/" className="flex shrink-0 items-center" aria-label="Accademia Previdenza, vai alla pagina iniziale">
-          <img src="/brand/logo-accprev.webp" alt="" className="h-9 w-auto sm:h-11" />
-        </Link>
+      {/* telefono e tablet: menu | logo | pulsante */}
+      <div className="grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-6 lg:hidden">
+        <div className="flex justify-start">
+          <button
+            type="button"
+            onClick={() => setAperto(true)}
+            aria-haspopup="dialog"
+            aria-expanded={aperto}
+            aria-controls="menu-telefono"
+            aria-label="Apri il menu"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-accento-chiaro text-marchio-scuro hover:bg-sfondo"
+          >
+            <Menu aria-hidden="true" className="h-6 w-6" />
+          </button>
+        </div>
+        {logo}
+        <div className="flex justify-end">
+          {!suContatto && (
+            <Link
+              a={contatto}
+              aria-label="Parla con un consulente"
+              className="inline-flex min-h-11 items-center rounded-xl bg-marchio px-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-marchio-scuro sm:px-5 sm:text-base"
+            >
+              <span className="sm:hidden">Consulente</span>
+              <span className="hidden sm:inline">Parla con un consulente</span>
+            </Link>
+          )}
+        </div>
+      </div>
 
-        <nav aria-label="Principale" className="hidden lg:block">
+      {/* computer: logo | menu | pulsante */}
+      <div className="mx-auto hidden max-w-6xl items-center justify-between gap-3 px-6 py-2 lg:flex">
+        {logo}
+        <nav aria-label="Principale">
           <ul className="flex items-center gap-1 text-base font-semibold">
             {VOCI_MENU.map((voce) => (
               <li key={voce.a}>
@@ -71,58 +108,79 @@ export const Intestazione: React.FC = () => {
             ))}
           </ul>
         </nav>
-
-        <div className="flex items-center gap-2">
-          {!suContatto && (
-            <Link
-              a={collegamentoContatto(percorso, ricerca)}
-              aria-label="Parla con un consulente"
-              className="inline-flex min-h-11 items-center rounded-xl bg-marchio px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-marchio-scuro sm:px-5 sm:text-base"
-            >
-              <span className="sm:hidden">Consulente</span>
-              <span className="hidden sm:inline">Parla con un consulente</span>
-            </Link>
-          )}
-          <button
-            ref={bottoneMenu}
-            type="button"
-            onClick={() => setAperto((a) => !a)}
-            aria-expanded={aperto}
-            aria-controls="menu-telefono"
-            aria-label={aperto ? 'Chiudi il menu' : 'Apri il menu'}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-accento-chiaro text-marchio-scuro hover:bg-sfondo lg:hidden"
+        {!suContatto ? (
+          <Link
+            a={contatto}
+            className="inline-flex min-h-11 items-center rounded-xl bg-marchio px-5 text-base font-semibold text-white shadow-sm transition-colors hover:bg-marchio-scuro"
           >
-            {aperto ? <X aria-hidden="true" className="h-6 w-6" /> : <Menu aria-hidden="true" className="h-6 w-6" />}
-          </button>
-        </div>
+            Parla con un consulente
+          </Link>
+        ) : (
+          <span className="w-52" aria-hidden="true" />
+        )}
       </div>
 
-      {aperto && (
-        <nav id="menu-telefono" aria-label="Principale" className="border-t border-accento-chiaro bg-white lg:hidden">
-          <ul className="mx-auto max-w-6xl px-4 py-2 sm:px-6">
-            {[...VOCI_MENU, { a: '/contatto', testo: 'Parla con un consulente' } as const].map((voce) => (
-              <li key={voce.a}>
-                <Link
-                  a={voce.a === '/contatto' ? collegamentoContatto(percorso, ricerca) : voce.a}
-                  aria-current={eAttiva(percorso, voce.a) ? 'page' : undefined}
-                  className={
-                    'flex min-h-12 items-center rounded-lg px-3 text-lg font-semibold ' +
-                    (eAttiva(percorso, voce.a) ? 'bg-accento-chiaro text-marchio-scuro' : 'text-inchiostro hover:bg-sfondo')
-                  }
-                >
-                  {voce.testo}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
+      <dialog
+        id="menu-telefono"
+        ref={finestra}
+        aria-label="Menu"
+        onClose={() => setAperto(false)}
+        // un tocco fuori dal pannello (sullo sfondo scuro) chiude il menu
+        onClick={(e) => {
+          if (e.target === e.currentTarget) setAperto(false);
+        }}
+        className="menu-modale m-0 h-full max-h-none w-[min(22rem,88vw)] max-w-none border-0 bg-white p-0 text-inchiostro shadow-2xl backdrop:bg-marchio-scuro/40 backdrop:backdrop-blur-sm"
+      >
+        <div className="motivo-punti flex h-full flex-col">
+          <div className="flex items-center justify-between border-b border-accento-chiaro px-4 py-3">
+            <img src="/brand/logo-accprev.webp" alt="Accademia Previdenza" className="h-9 w-auto" />
+            <button
+              type="button"
+              onClick={() => setAperto(false)}
+              aria-label="Chiudi il menu"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-accento-chiaro bg-white text-marchio-scuro hover:bg-sfondo"
+            >
+              <X aria-hidden="true" className="h-6 w-6" />
+            </button>
+          </div>
+          <nav aria-label="Principale" className="flex-1 px-3 py-4">
+            <ul className="space-y-1">
+              {VOCI_MENU.map((voce) => (
+                <li key={voce.a}>
+                  <Link
+                    a={voce.a}
+                    onClick={() => setAperto(false)}
+                    aria-current={eAttiva(percorso, voce.a) ? 'page' : undefined}
+                    className={
+                      'flex min-h-12 items-center rounded-xl px-4 text-lg font-semibold ' +
+                      (eAttiva(percorso, voce.a) ? 'bg-accento-chiaro text-marchio-scuro' : 'bg-white/70 text-inchiostro hover:bg-sfondo')
+                    }
+                  >
+                    {voce.testo}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="border-t border-accento-chiaro bg-sfondo px-4 py-5">
+            <Link
+              a={contatto}
+              onClick={() => setAperto(false)}
+              aria-current={suContatto ? 'page' : undefined}
+              className="flex min-h-12 w-full items-center justify-center rounded-xl bg-marchio px-4 text-lg font-semibold text-white shadow-sm hover:bg-marchio-scuro"
+            >
+              Parla con un consulente
+            </Link>
+            <p className="mt-3 text-center text-sm text-inchiostro/80">Gratuito e senza registrazione</p>
+          </div>
+        </div>
+      </dialog>
     </header>
   );
 };
 
 export const PiePagina: React.FC = () => (
-  <footer className="mt-16 border-t border-accento-chiaro bg-sfondo">
+  <footer className="motivo-punti mt-16 border-t border-accento-chiaro bg-sfondo">
     <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-inchiostro/80 sm:px-6 md:flex-row md:items-center md:justify-between">
       <p>
         Fonte dei dati:{' '}

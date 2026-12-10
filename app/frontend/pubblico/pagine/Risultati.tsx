@@ -231,7 +231,7 @@ export const Risultati: React.FC = () => {
         </p>
       </aside>
 
-      <aside className="mt-8 rounded-2xl bg-marchio p-6 text-white sm:p-8">
+      <aside className="mt-8 motivo-diagonali rounded-2xl bg-marchio p-6 text-white sm:p-8">
         <h2 className="text-xl font-bold">Vuoi parlarne con un consulente?</h2>
         <p className="mt-2 max-w-2xl text-white/90">Lasciaci i tuoi recapiti: un consulente di Accademia Previdenza ti ricontatta.</p>
         <Link a={`/contatto${ricercaDaRisposte(risposte)}${ricercaDaRisposte(risposte) ? '&' : '?'}da=%2Frisultati`} className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-white px-6 font-semibold text-marchio-scuro transition-colors hover:bg-accento-chiaro">
